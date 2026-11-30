@@ -57,6 +57,10 @@
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
         }
 
+        .auth-locked {
+            overflow: hidden;
+        }
+
         /* =====================================================================
            2. HEADER & NHẬN DIỆN THƯƠNG HIỆU VNPT
            ===================================================================== */
@@ -137,6 +141,19 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 10px;
+        }
+
+        .user-chip {
+            background: rgba(15, 23, 42, 0.32);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: var(--radius-md);
+            padding: 6px 11px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #E0F2FE;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
 
         .clock-box {
@@ -232,7 +249,6 @@
             gap: 18px;
         }
 
-        /* Thẻ KPI 4 cột trên desktop */
         .kpi-grid {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -321,7 +337,6 @@
             height: 3px;
         }
 
-        /* Lưới bản đồ + danh sách tuyến cáp */
         .network-grid {
             display: grid;
             grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
@@ -363,7 +378,6 @@
             color: var(--text-muted);
         }
 
-        /* Tab lọc trục đường */
         .corridor-tabs {
             display: flex;
             flex-wrap: wrap;
@@ -395,7 +409,6 @@
             box-shadow: 0 2px 8px rgba(0, 90, 171, 0.28);
         }
 
-        /* Khung bản đồ SVG */
         .map-body {
             padding: 12px;
             display: flex;
@@ -601,7 +614,6 @@
             border: 1px solid #1E293B;
         }
 
-        /* Danh sách 40 tuyến cáp bên phải */
         .route-list-body {
             padding: 12px;
             max-height: 605px;
@@ -670,7 +682,7 @@
 
         .route-right {
             text-align: right;
-            shrink: 0;
+            flex-shrink: 0;
             display: flex;
             flex-direction: column;
             align-items: flex-end;
@@ -795,22 +807,83 @@
         }
 
         /* =====================================================================
-           5. MODAL THÊM SỰ CỐ & CẬP NHẬT NHẬT KÝ OTDR / HÀN NỐI
+           5. MÀN HÌNH ĐĂNG NHẬP & MODAL ĐỔI MẬT KHẨU / SỰ CỐ
            ===================================================================== */
-        .modal-backdrop {
+        .login-screen {
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.62);
+            background: linear-gradient(135deg, var(--vnpt-blue-dark) 0%, var(--vnpt-blue) 52%, #0284C7 100%);
+            z-index: 250;
             display: none;
             align-items: center;
             justify-content: center;
             padding: 16px;
-            z-index: 100;
+            overflow-y: auto;
+        }
+
+        .login-screen.open {
+            display: flex;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 430px;
+            background: #FFFFFF;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+        }
+
+        .login-header {
+            padding: 20px;
+            background: #F8FAFC;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .login-body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .error-text {
+            color: var(--danger);
+            background: var(--danger-bg);
+            border: 1px solid #FECACA;
+            border-radius: var(--radius-sm);
+            padding: 8px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            display: none;
+        }
+
+        .error-text.show {
+            display: block;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 150;
             overflow-y: auto;
         }
 
         .modal-backdrop.open {
             display: flex;
+        }
+
+        #forceChangePwdModal {
+            z-index: 220;
         }
 
         .modal-box {
@@ -937,12 +1010,11 @@
             margin-bottom: 2px;
         }
 
-        /* Toast thông báo góc phải dưới (không dùng alert) */
         .toast-container {
             position: fixed;
             bottom: 16px;
             right: 16px;
-            z-index: 200;
+            z-index: 300;
             display: flex;
             flex-direction: column;
             gap: 8px;
@@ -961,7 +1033,80 @@
         }
     </style>
 </head>
-<body>
+<body class="auth-locked">
+
+    <!-- =====================================================================
+         0. MÀN HÌNH ĐĂNG NHẬP HỆ THỐNG
+         ===================================================================== -->
+    <div id="loginScreen" class="login-screen open" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="vnpt-logo-box" style="width: 52px; height: 52px; min-width: 52px;" aria-label="Logo VNPT">
+                    <svg viewBox="0 0 100 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="VNPT">
+                        <path d="M 52 14 C 31 14 15 30 15 51 C 15 58 17 65 21 71 C 19 62 21 51 28 42 C 35 33 43 35 43 45 C 43 57 26 74 26 85 C 26 91 31 94 38 94 C 52 94 74 73 83 51 C 88 38 87 28 81 24 C 75 20 64 24 52 34 C 46 22 39 16 52 14 Z" fill="#005AAB"/>
+                        <path d="M 79 28 C 82 32 81 42 74 54 C 66 68 52 82 38 90 C 56 91 75 78 82 59 C 87 45 86 33 79 28 Z" fill="#005AAB"/>
+                        <path d="M 60 16 C 72 17 81 22 84 29 C 77 24 67 26 57 33 C 54 27 56 20 60 16 Z" fill="#005AAB"/>
+                        <path d="M 24 91 C 45 82 69 59 79 37 C 81 32 81 28 79 26" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round"/>
+                        <text x="50" y="108" text-anchor="middle" fill="#005AAB" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="900" letter-spacing="3.5">VNPT</text>
+                    </svg>
+                </div>
+                <div>
+                    <h2 id="loginTitle" style="margin: 0; font-size: 16px; font-weight: 800; color: var(--vnpt-blue-dark);">Đăng nhập điều hành</h2>
+                    <div style="font-size: 12px; color: var(--text-muted);">VNPT Net1 - Đài VT Nghệ An</div>
+                </div>
+            </div>
+
+            <form id="loginForm" class="login-body" onsubmit="handleLogin(event)">
+                <div>
+                    <label class="form-label" for="loginUsername">Tài khoản *</label>
+                    <input id="loginUsername" type="text" class="input-control" placeholder="VD: btdat" autocomplete="username" required>
+                </div>
+
+                <div>
+                    <label class="form-label" for="loginPassword">Mật khẩu *</label>
+                    <input id="loginPassword" type="password" class="input-control" placeholder="Nhập mật khẩu" autocomplete="current-password" required>
+                </div>
+
+                <div id="loginErrorBox" class="error-text"></div>
+
+                <button type="submit" class="btn btn-vnpt" style="width: 100%; padding: 10px 14px;">Đăng nhập</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         0B. MODAL BẮT BUỘC ĐỔI MẬT KHẨU (>= 6 KÝ TỰ)
+         ===================================================================== -->
+    <div id="forceChangePwdModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="changePwdTitle">
+        <div class="modal-box" style="max-width: 440px;">
+            <div class="modal-header">
+                <h3 id="changePwdTitle" class="modal-title">Bắt buộc đổi mật khẩu</h3>
+            </div>
+            <form id="changePwdForm" onsubmit="handleChangePassword(event)">
+                <div class="modal-body">
+                    <div style="background: #EFF6FF; border: 1px solid #BFDBFE; color: var(--vnpt-blue-dark); border-radius: 8px; padding: 10px 12px; font-size: 12.5px;">
+                        Tài khoản <strong id="changePwdUserLabel" class="font-mono"></strong> đang dùng mật khẩu mặc định hoặc chưa hoàn tất đổi mật khẩu. Vui lòng đặt mật khẩu mới <strong>đủ 6 ký tự trở lên</strong>.
+                    </div>
+
+                    <div>
+                        <label class="form-label" for="newPwdInput">Mật khẩu mới (tối thiểu 6 ký tự) *</label>
+                        <input id="newPwdInput" type="password" class="input-control" minlength="6" placeholder="Nhập mật khẩu mới (>= 6 ký tự)" required>
+                    </div>
+
+                    <div>
+                        <label class="form-label" for="confirmPwdInput">Nhập lại mật khẩu mới *</label>
+                        <input id="confirmPwdInput" type="password" class="input-control" minlength="6" placeholder="Nhập lại mật khẩu mới" required>
+                    </div>
+
+                    <div id="changePwdErrorBox" class="error-text"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="handleLogout()">Đăng xuất</button>
+                    <button type="submit" class="btn btn-vnpt">Xác nhận đổi mật khẩu</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- =====================================================================
          1. HEADER & THƯƠNG HIỆU VNPT
@@ -969,16 +1114,12 @@
     <header class="app-header">
         <div class="header-inner">
             <div class="brand-group">
-                <!-- Logo VNPT: Biểu tượng quả địa cầu xanh đậm #005AAB với vòng quỹ đạo và chữ VNPT bên dưới trên nền trắng -->
                 <div class="vnpt-logo-box" aria-label="Logo VNPT">
                     <svg viewBox="0 0 100 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="VNPT">
-                        <!-- Quả địa cầu màu xanh #005AAB và vòng quỹ đạo trắng/xanh -->
                         <path d="M 52 14 C 31 14 15 30 15 51 C 15 58 17 65 21 71 C 19 62 21 51 28 42 C 35 33 43 35 43 45 C 43 57 26 74 26 85 C 26 91 31 94 38 94 C 52 94 74 73 83 51 C 88 38 87 28 81 24 C 75 20 64 24 52 34 C 46 22 39 16 52 14 Z" fill="#005AAB"/>
                         <path d="M 79 28 C 82 32 81 42 74 54 C 66 68 52 82 38 90 C 56 91 75 78 82 59 C 87 45 86 33 79 28 Z" fill="#005AAB"/>
                         <path d="M 60 16 C 72 17 81 22 84 29 C 77 24 67 26 57 33 C 54 27 56 20 60 16 Z" fill="#005AAB"/>
-                        <!-- Vòng quỹ đạo trắng cắt ngang quả cầu -->
                         <path d="M 24 91 C 45 82 69 59 79 37 C 81 32 81 28 79 26" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round"/>
-                        <!-- Chữ VNPT ngay bên dưới -->
                         <text x="50" y="108" text-anchor="middle" fill="#005AAB" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="900" letter-spacing="3.5">VNPT</text>
                     </svg>
                 </div>
@@ -990,6 +1131,7 @@
             </div>
 
             <div class="header-actions">
+                <div id="currentUserChip" class="user-chip font-mono" style="display: none;"></div>
                 <div class="clock-box">
                     <div id="liveClockTime" class="clock-time font-mono">--:--:--</div>
                     <div id="liveClockDate" class="clock-date">--/--/----</div>
@@ -997,6 +1139,7 @@
                 <button type="button" class="btn btn-primary" onclick="openCreateModal()">
                     <span>+ Báo cáo sự cố</span>
                 </button>
+                <button type="button" class="btn btn-ghost-light" onclick="handleLogout()">Đăng xuất</button>
             </div>
         </div>
     </header>
@@ -1071,7 +1214,6 @@
 
         <!-- 3. BẢN ĐỒ TUYẾN CÁP TƯƠNG TÁC & DANH SÁCH 40 TUYẾN CÁP -->
         <section class="network-grid" aria-label="Bản đồ và danh sách tuyến cáp">
-            <!-- Bản đồ SVG -->
             <div class="card">
                 <div class="panel-header">
                     <div class="panel-title-row">
@@ -1081,7 +1223,6 @@
                         </div>
                     </div>
 
-                    <!-- Tab lọc theo tuyến đường -->
                     <div class="corridor-tabs" role="tablist" aria-label="Lọc theo hành lang tuyến cáp">
                         <button type="button" class="corridor-tab active" data-corridor="ALL" onclick="setCorridorTab('ALL')">Tất cả (40)</button>
                         <button type="button" class="corridor-tab" data-corridor="QL1A" onclick="setCorridorTab('QL1A')">QL1A (21)</button>
@@ -1113,7 +1254,6 @@
                         <div id="geoMapContainer"></div>
                         <svg id="topologySvg" class="map-fallback-svg" viewBox="0 0 960 620" xmlns="http://www.w3.org/2000/svg">
                             <g id="topologyViewport">
-                                <!-- Khu vực nền tham chiếu -->
                                 <rect x="180" y="275" width="440" height="275" rx="14" fill="rgba(14, 165, 233, 0.05)" stroke="rgba(125, 211, 252, 0.22)" stroke-dasharray="6 5" stroke-width="1.4"/>
                                 <text x="400" y="298" text-anchor="middle" fill="rgba(186, 230, 253, 0.28)" font-size="16" font-weight="800" letter-spacing="4">KHU VỰC NGHỆ AN - HÀ TĨNH</text>
 
@@ -1122,14 +1262,12 @@
                                 <text x="740" y="145" fill="rgba(45, 212, 191, 0.5)" font-size="11" font-weight="700" letter-spacing="1">QL21 &amp; QL10</text>
                                 <text x="75" y="545" fill="rgba(192, 132, 252, 0.5)" font-size="11" font-weight="700" letter-spacing="1">QUỐC LỘ 8A</text>
 
-                                <!-- Lớp vẽ tuyến cáp & trạm -->
                                 <g id="svgCablesGroup"></g>
                                 <g id="svgStationsGroup"></g>
                             </g>
                         </svg>
                     </div>
 
-                    <!-- Chú thích màu sắc -->
                     <div class="legend-row">
                         <div class="legend-items">
                             <span class="legend-item"><span class="legend-line" style="background: #38BDF8;"></span>QL1A</span>
@@ -1144,7 +1282,6 @@
                         </div>
                     </div>
 
-                    <!-- Banner thông tin tuyến đang chọn -->
                     <div class="selected-route-banner">
                         <div style="min-width: 0; flex: 1;">
                             <div id="selectedRouteTitle" style="font-weight: 800; font-size: 13px; color: #FFFFFF;">Chưa chọn tuyến cáp cụ thể</div>
@@ -1155,7 +1292,6 @@
                 </div>
             </div>
 
-            <!-- Danh sách 40 tuyến cáp quản lý -->
             <div class="card">
                 <div class="panel-header">
                     <div class="panel-title-row">
@@ -1358,21 +1494,260 @@
         </div>
     </div>
 
-    <!-- Khu vực thông báo Toast -->
     <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
     <!-- =====================================================================
-         6. JAVASCRIPT DỮ LIỆU 40 TUYẾN CÁP & LOGIC ĐIỀU HÀNH
+         6. JAVASCRIPT XÁC THỰC, DỮ LIỆU 40 TUYẾN CÁP & LOGIC ĐIỀU HÀNH
          ===================================================================== -->
     <script>
         (function () {
             'use strict';
 
+            // URL Google Apps Script đồng bộ dữ liệu đa thiết bị
+            const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyhA0KCdrAVhe0AIWtip37UIZKU2CwF5ZBLBOdZnh_DBQU_mewzFqHhkihcgp1LaKZiRw/exec';
+
+            // -----------------------------------------------------------------
+            // X. QUẢN LÝ TÀI KHOẢN & BẮT BUỘC ĐỔI MẬT KHẨU (>= 6 KÝ TỰ)
+            // -----------------------------------------------------------------
+            const DEFAULT_PASSWORD = String.fromCharCode(49, 50, 51, 52, 53, 54);
+            const ALLOWED_ACCOUNTS = [
+                'nhmai',
+                'chiennv3',
+                'ndnguyen',
+                'nguyenvancuong1',
+                'hapt',
+                'ththanh',
+                'lvhieu',
+                'nqdung',
+                'btdat',
+                'lhson'
+            ];
+            const AUTH_STORAGE_KEY = 'vnpt_nghean_auth_users_v1';
+            const SESSION_STORAGE_KEY = 'vnpt_nghean_session_user_v1';
+
+            function buildInitialUsersMap() {
+                const map = {};
+                ALLOWED_ACCOUNTS.forEach(function (acc) {
+                    map[acc] = {
+                        password: DEFAULT_PASSWORD,
+                        mustChangePassword: true
+                    };
+                });
+                try {
+                    const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+                    if (raw) {
+                        const saved = JSON.parse(raw);
+                        ALLOWED_ACCOUNTS.forEach(function (acc) {
+                            if (saved[acc] && typeof saved[acc].password === 'string') {
+                                map[acc] = {
+                                    password: saved[acc].password,
+                                    mustChangePassword: Boolean(saved[acc].mustChangePassword) || saved[acc].password === DEFAULT_PASSWORD
+                                };
+                            }
+                        });
+                    }
+                } catch (err) {}
+                return map;
+            }
+
+            let usersMap = buildInitialUsersMap();
+            let loggedInUser = null;
+
+            function saveUsersLocal() {
+                try {
+                    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(usersMap));
+                } catch (err) {}
+            }
+
+            async function syncUsersFromCloud() {
+                if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf('http') !== 0) return;
+                try {
+                    const res = await fetch(APPS_SCRIPT_URL + '?type=users&t=' + Date.now());
+                    const json = await res.json();
+                    if (json && json.ok && json.users && typeof json.users === 'object') {
+                        ALLOWED_ACCOUNTS.forEach(function (acc) {
+                            if (json.users[acc] && json.users[acc].password) {
+                                usersMap[acc] = {
+                                    password: String(json.users[acc].password),
+                                    mustChangePassword: Boolean(json.users[acc].mustChangePassword) || String(json.users[acc].password) === DEFAULT_PASSWORD
+                                };
+                            }
+                        });
+                        saveUsersLocal();
+                        if (loggedInUser && usersMap[loggedInUser] && usersMap[loggedInUser].mustChangePassword) {
+                            openForceChangePwdModal(loggedInUser);
+                        }
+                    }
+                } catch (err) {}
+            }
+
+            async function syncUserPasswordToCloud(username, newPassword, mustChangePassword) {
+                if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf('http') !== 0) return;
+                try {
+                    await fetch(APPS_SCRIPT_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            action: 'auth_update',
+                            user: {
+                                username: username,
+                                password: newPassword,
+                                mustChangePassword: mustChangePassword
+                            }
+                        })
+                    });
+                } catch (err) {}
+            }
+
+            function setErrorBox(elId, message) {
+                const box = document.getElementById(elId);
+                if (!box) return;
+                if (message) {
+                    box.textContent = message;
+                    box.classList.add('show');
+                } else {
+                    box.textContent = '';
+                    box.classList.remove('show');
+                }
+            }
+
+            function openForceChangePwdModal(username) {
+                document.getElementById('changePwdUserLabel').textContent = username;
+                document.getElementById('newPwdInput').value = '';
+                document.getElementById('confirmPwdInput').value = '';
+                setErrorBox('changePwdErrorBox', '');
+                document.getElementById('forceChangePwdModal').classList.add('open');
+                setTimeout(function () {
+                    const inp = document.getElementById('newPwdInput');
+                    if (inp) inp.focus();
+                }, 60);
+            }
+
+            function closeForceChangePwdModal() {
+                document.getElementById('forceChangePwdModal').classList.remove('open');
+            }
+
+            function updateAuthUiState() {
+                const loginScreen = document.getElementById('loginScreen');
+                const userChip = document.getElementById('currentUserChip');
+
+                if (!loggedInUser) {
+                    document.body.classList.add('auth-locked');
+                    loginScreen.classList.add('open');
+                    closeForceChangePwdModal();
+                    if (userChip) userChip.style.display = 'none';
+                    return;
+                }
+
+                document.body.classList.remove('auth-locked');
+                loginScreen.classList.remove('open');
+                if (userChip) {
+                    userChip.style.display = 'inline-flex';
+                    userChip.textContent = 'TK: ' + loggedInUser;
+                }
+
+                const accInfo = usersMap[loggedInUser];
+                if (accInfo && accInfo.mustChangePassword) {
+                    openForceChangePwdModal(loggedInUser);
+                } else {
+                    closeForceChangePwdModal();
+                    if (leafletMap) {
+                        setTimeout(function () {
+                            leafletMap.invalidateSize();
+                        }, 120);
+                    }
+                }
+            }
+
+            window.handleLogin = function (e) {
+                e.preventDefault();
+                setErrorBox('loginErrorBox', '');
+
+                const rawUser = (document.getElementById('loginUsername').value || '').trim().toLowerCase();
+                const rawPwd = document.getElementById('loginPassword').value || '';
+
+                if (ALLOWED_ACCOUNTS.indexOf(rawUser) === -1) {
+                    setErrorBox('loginErrorBox', 'Tài khoản không tồn tại trong danh sách được cấp quyền.');
+                    return;
+                }
+
+                const account = usersMap[rawUser] || { password: DEFAULT_PASSWORD, mustChangePassword: true };
+                if (rawPwd !== account.password) {
+                    setErrorBox('loginErrorBox', 'Mật khẩu không chính xác.');
+                    return;
+                }
+
+                loggedInUser = rawUser;
+                try {
+                    sessionStorage.setItem(SESSION_STORAGE_KEY, rawUser);
+                } catch (err) {}
+
+                document.getElementById('loginPassword').value = '';
+                updateAuthUiState();
+                loadIncidentsFromCloud(true);
+                showToast('Đã đăng nhập tài khoản ' + rawUser);
+            };
+
+            window.handleChangePassword = function (e) {
+                e.preventDefault();
+                if (!loggedInUser) return;
+
+                const newPwd = document.getElementById('newPwdInput').value || '';
+                const confirmPwd = document.getElementById('confirmPwdInput').value || '';
+
+                if (newPwd.length < 6) {
+                    setErrorBox('changePwdErrorBox', 'Mật khẩu mới phải có đủ ít nhất 6 ký tự.');
+                    return;
+                }
+
+                if (newPwd !== confirmPwd) {
+                    setErrorBox('changePwdErrorBox', 'Mật khẩu nhập lại không khớp.');
+                    return;
+                }
+
+                usersMap[loggedInUser] = {
+                    password: newPwd,
+                    mustChangePassword: false
+                };
+                saveUsersLocal();
+                syncUserPasswordToCloud(loggedInUser, newPwd, false);
+
+                setErrorBox('changePwdErrorBox', '');
+                closeForceChangePwdModal();
+                showToast('Đã đổi mật khẩu thành công cho tài khoản ' + loggedInUser);
+                if (leafletMap) {
+                    setTimeout(function () {
+                        leafletMap.invalidateSize();
+                    }, 120);
+                }
+            };
+
+            window.handleLogout = function () {
+                loggedInUser = null;
+                try {
+                    sessionStorage.removeItem(SESSION_STORAGE_KEY);
+                } catch (err) {}
+                document.getElementById('loginUsername').value = '';
+                document.getElementById('loginPassword').value = '';
+                setErrorBox('loginErrorBox', '');
+                updateAuthUiState();
+            };
+
+            function initAuthSession() {
+                try {
+                    const savedSession = (sessionStorage.getItem(SESSION_STORAGE_KEY) || '').trim().toLowerCase();
+                    if (savedSession && ALLOWED_ACCOUNTS.indexOf(savedSession) !== -1) {
+                        loggedInUser = savedSession;
+                    }
+                } catch (err) {}
+                updateAuthUiState();
+                syncUsersFromCloud();
+            }
+
             // -----------------------------------------------------------------
             // A. DANH MỤC ĐẦY ĐỦ 40 TUYẾN CÁP QUANG THUỘC 5 HÀNH LANG
             // -----------------------------------------------------------------
             const MANAGED_ROUTES = [
-                // 1. Đường HCM (8 tuyến)
                 { id: 'HCM-01', code: 'E01-CBN-R2', corridor: 'HCM', corridorName: 'Đường HCM', segment: 'Chợ Bến - Ngọc Lặc', lengthText: '115km', lengthNum: 115, from: 'CBN', to: 'R2', offset: -5 },
                 { id: 'HCM-02', code: 'E01-R2-TKY', corridor: 'HCM', corridorName: 'Đường HCM', segment: 'Ngọc Lặc - Tân Kỳ', lengthText: '147km', lengthNum: 147, from: 'R2', to: 'TKY', offset: -5 },
                 { id: 'HCM-03', code: 'E01-TKY-HSN', corridor: 'HCM', corridorName: 'Đường HCM', segment: 'Tân Kỳ - Hương Sơn', lengthText: '97,8km', lengthNum: 97.8, from: 'TKY', to: 'HSN', offset: -5 },
@@ -1382,12 +1757,11 @@
                 { id: 'HCM-07', code: 'E02-TKY-HSN', corridor: 'HCM', corridorName: 'Đường HCM', segment: 'Tân Kỳ - Hương Sơn', lengthText: '96,7km', lengthNum: 96.7, from: 'TKY', to: 'HSN', offset: 5 },
                 { id: 'HCM-08', code: 'E02-HSN-BSN', corridor: 'HCM', corridorName: 'Đường HCM', segment: 'Hương Sơn - Bắc Sơn', lengthText: '89,7km', lengthNum: 89.7, from: 'HSN', to: 'BSN', offset: 5 },
 
-                // 2. Đường QL1A (21 tuyến)
                 { id: 'QL1A-01', code: 'E01-VIH-HTH', corridor: 'QL1A', corridorName: 'Đường QL1A', segment: 'Vinh - Hà Tĩnh', lengthText: '56km', lengthNum: 56, from: 'VIH', to: 'HTH', offset: -9 },
                 { id: 'QL1A-02', code: 'E01-NBH-THA', corridor: 'QL1A', corridorName: 'Đường QL1A', segment: 'Ninh Bình - Thanh Hóa', lengthText: '65km', lengthNum: 65, from: 'NBH', to: 'THA', offset: -6 },
                 { id: 'QL1A-03', code: 'E01-THA-VIH', corridor: 'QL1A', corridorName: 'Đường QL1A', segment: 'Thanh Hóa - Vinh', lengthText: '152km', lengthNum: 152, from: 'THA', to: 'VIH', offset: -6 },
                 { id: 'QL1A-04', code: 'E01-HTH-KNM', corridor: 'QL1A', corridorName: 'Đường QL1A', segment: 'Hà Tĩnh - Kỳ Nam', lengthText: '89,620km', lengthNum: 89.62, from: 'HTH', to: 'KNM', offset: -6 },
-                { id: 'QL1A-05', code: 'E01-HNM-NBH', corridor: 'QL1A', corridorName: 'Đường QL1A', segment: 'Hà Nam - Ninh Bình', lengthText: '39km', lengthNum: -6, from: 'HNM', to: 'NBH', offset: -5 },
+                { id: 'QL1A-05', code: 'E01-HNM-NBH', corridor: 'QL1A', corridorName: 'Đường QL1A', segment: 'Hà Nam - Ninh Bình', lengthText: '39km', lengthNum: 39, from: 'HNM', to: 'NBH', offset: -5 },
                 { id: 'QL1A-06', code: 'E02-NBH-THA', corridor: 'QL1A', corridorName: 'Đường QL1A', segment: 'Ninh Bình - Thanh Hóa', lengthText: '69km', lengthNum: 69, from: 'NBH', to: 'THA', offset: 0 },
                 { id: 'QL1A-07', code: 'E02-THA-VIH', corridor: 'QL1A', corridorName: 'Đường QL1A', segment: 'Thanh Hóa - Vinh', lengthText: '164km', lengthNum: 164, from: 'THA', to: 'VIH', offset: 0 },
                 { id: 'QL1A-08', code: 'E02-HNM-NBH', corridor: 'QL1A', corridorName: 'Đường QL1A', segment: 'Hà Nam - Ninh Bình', lengthText: '46,4km', lengthNum: 46.4, from: 'HNM', to: 'NBH', offset: 5 },
@@ -1405,29 +1779,21 @@
                 { id: 'QL1A-20', code: 'E03-VIH-HSN (ĐOẠN VIH-HLH)', corridor: 'QL1A', corridorName: 'Đường QL1A', segment: 'Vinh - Hồng Lĩnh', lengthText: '22km', lengthNum: 22, from: 'VIH', to: 'HLH', offset: -4 },
                 { id: 'QL1A-21', code: 'E02-VIH-HTH (ĐOẠN VIH-HLH)', corridor: 'QL1A', corridorName: 'Đường QL1A', segment: 'Vinh - Hồng Lĩnh', lengthText: '22km', lengthNum: 22, from: 'VIH', to: 'HLH', offset: 4 },
 
-                // 3. Đường QL8A (5 tuyến)
                 { id: 'QL8A-01', code: 'E01-VIH-HSN', corridor: 'QL8A', corridorName: 'Đường QL8A', segment: 'Vinh - Hương Sơn', lengthText: '62km', lengthNum: 62, from: 'VIH', to: 'HSN', offset: -6 },
                 { id: 'QL8A-02', code: 'E02-VIH-HSN', corridor: 'QL8A', corridorName: 'Đường QL8A', segment: 'Hồng Lĩnh - Hương Sơn', lengthText: '47,5km', lengthNum: 47.5, from: 'HLH', to: 'HSN', offset: -4 },
                 { id: 'QL8A-03', code: 'E03-VIH-HSN (ĐOẠN HSN-HLH)', corridor: 'QL8A', corridorName: 'Đường QL8A', segment: 'Hồng Lĩnh - Hương Sơn', lengthText: '38km', lengthNum: 38, from: 'HLH', to: 'HSN', offset: 4 },
                 { id: 'QL8A-04', code: 'E01-HSN-CTO', corridor: 'QL8A', corridorName: 'Đường QL8A', segment: 'Hương Sơn - Cầu Treo', lengthText: '57km', lengthNum: 57, from: 'HSN', to: 'CTO', offset: -4.5 },
                 { id: 'QL8A-05', code: 'E02-HSN-CTO', corridor: 'QL8A', corridorName: 'Đường QL8A', segment: 'Hương Sơn - Cầu Treo', lengthText: '53,4km', lengthNum: 53.4, from: 'HSN', to: 'CTO', offset: 4.5 },
 
-                // 4. Đường QL21 (3 tuyến)
                 { id: 'QL21-01', code: 'E01-HNM-NĐH', corridor: 'QL21', corridorName: 'Đường QL21', segment: 'Hà Nam - Nam Định', lengthText: '33,9km', lengthNum: 33.9, from: 'HNM', to: 'NDH', offset: -5 },
                 { id: 'QL21-02', code: 'E02-HNM-NĐH', corridor: 'QL21', corridorName: 'Đường QL21', segment: 'Hà Nam - Nam Định', lengthText: '43,5km', lengthNum: 43.5, from: 'HNM', to: 'NDH', offset: 0 },
                 { id: 'QL21-03', code: 'E03-HNM-NĐH', corridor: 'QL21', corridorName: 'Đường QL21', segment: 'Hà Nam - Nam Định', lengthText: '41,5km', lengthNum: 41.5, from: 'HNM', to: 'NDH', offset: 5 },
 
-                // 5. Đường QL10 (3 tuyến)
                 { id: 'QL10-01', code: 'E01-NĐH_NBH', corridor: 'QL10', corridorName: 'Đường QL10', segment: 'Nam Định - Ninh Bình', lengthText: '31,5km', lengthNum: 31.5, from: 'NDH', to: 'NBH', offset: -5 },
                 { id: 'QL10-02', code: 'E02-NĐH-NBH', corridor: 'QL10', corridorName: 'Đường QL10', segment: 'Nam Định - Ninh Bình', lengthText: '35,2km', lengthNum: 35.2, from: 'NDH', to: 'NBH', offset: 0 },
                 { id: 'QL10-03', code: 'E03-NĐH_NBH', corridor: 'QL10', corridorName: 'Đường QL10', segment: 'Nam Định - Ninh Bình', lengthText: '35,4km', lengthNum: 35.4, from: 'NDH', to: 'NBH', offset: 5 }
             ];
 
-            // Sửa lengthNum cho QL1A-05 (39km)
-            const q1a05 = MANAGED_ROUTES.find(function (r) { return r.id === 'QL1A-05'; });
-            if (q1a05) q1a05.lengthNum = 39;
-
-            // Danh sách 6 Tổ trạm xử lý & Nhân sự ứng cứu tương ứng
             const STATION_STAFF_MAP = {
                 'Trạm Hà Nam': ['Nguyễn Văn Chiến', 'Nguyễn Huy Tiến', 'Nguyễn Thị Hằng', 'Vũ Thị Bình'],
                 'Trạm Ninh Bình': ['Nguyễn Đức Nguyên', 'Nguyễn Hữu Chiến', 'Đặng Văn Nam'],
@@ -1437,9 +1803,6 @@
                 'Trạm Kỳ Nam': ['Thái Hà Thành', 'Đào Anh Thắng', 'Trần Hồ Mạnh', 'Kiều Đình Đường']
             };
 
-            // -----------------------------------------------------------------
-            // B. TỌA ĐỘ ĐỊA LÝ THỰC TẾ (LAT, LNG) & TỌA ĐỘ SƠ ĐỒ DỰ PHÒNG
-            // -----------------------------------------------------------------
             const TOPOLOGY_STATIONS = [
                 { id: 'HNO', name: 'Hà Nội', lat: 21.0285, lng: 105.8542, x: 540, y: 65, dx: -12, dy: 4, anchor: 'end' },
                 { id: 'PXN', name: 'Phú Xuyên', lat: 20.7250, lng: 105.9050, x: 540, y: 115, dx: -12, dy: 4, anchor: 'end' },
@@ -1452,8 +1815,6 @@
                 { id: 'HLH', name: 'Hồng Lĩnh', lat: 18.5356, lng: 105.7142, x: 420, y: 465, dx: 0, dy: 18, anchor: 'middle' },
                 { id: 'HTH', name: 'Hà Tĩnh', lat: 18.3428, lng: 105.9059, x: 540, y: 505, dx: 12, dy: 4, anchor: 'start' },
                 { id: 'KNM', name: 'Kỳ Nam', lat: 18.0260, lng: 106.3820, x: 540, y: 580, dx: 12, dy: 4, anchor: 'start' },
-
-                // Trục Đường HCM & QL8A phía Tây
                 { id: 'CBN', name: 'Chợ Bến', lat: 20.4350, lng: 105.5650, x: 250, y: 175, dx: -12, dy: 4, anchor: 'end' },
                 { id: 'R2', name: 'Ngọc Lặc (R2)', lat: 20.0680, lng: 105.3820, x: 225, y: 265, dx: -12, dy: 4, anchor: 'end' },
                 { id: 'TKY', name: 'Tân Kỳ', lat: 19.0850, lng: 105.2320, x: 205, y: 360, dx: -12, dy: 4, anchor: 'end' },
@@ -1478,9 +1839,6 @@
                 QL10: '#F472B6'
             };
 
-            // -----------------------------------------------------------------
-            // C. DỮ LIỆU SỰ CỐ KHỞI TẠO
-            // -----------------------------------------------------------------
             let incidents = [
                 {
                     id: 'SC-2026-0101',
@@ -1559,13 +1917,11 @@
                 }
             ];
 
-            // Trạng thái điều khiển giao diện
             let activeCorridor = 'ALL';
             let selectedRouteId = null;
             let currentDetailId = null;
             let currentMapLayer = 'roadmap';
 
-            // Biến bản đồ Leaflet & fallback SVG
             let leafletMap = null;
             let googleTileLayer = null;
             let fallbackTileLayer = null;
@@ -1574,7 +1930,6 @@
             let incidentLayerGroup = null;
             let useSchematicFallback = false;
 
-            // Pan & Zoom SVG dự phòng
             let scale = 1;
             let panX = 0;
             let panY = 0;
@@ -1582,17 +1937,56 @@
             let startPointerX = 0;
             let startPointerY = 0;
 
-            // Helper tìm tuyến cáp theo ID
+            async function loadIncidentsFromCloud(silent) {
+                if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf('http') !== 0) return;
+                try {
+                    const res = await fetch(APPS_SCRIPT_URL + '?t=' + Date.now());
+                    const json = await res.json();
+                    if (json && json.ok && Array.isArray(json.incidents) && json.incidents.length > 0) {
+                        incidents = json.incidents;
+                        refreshAll();
+                        if (currentDetailId) {
+                            const updatedCurrent = incidents.find(function (item) { return item.id === currentDetailId; });
+                            if (updatedCurrent) {
+                                renderDetailLogs(updatedCurrent);
+                            }
+                        }
+                        if (!silent) {
+                            showToast('Đã đồng bộ ' + incidents.length + ' sự cố từ Google Sheets');
+                        }
+                    }
+                } catch (err) {
+                    if (!silent) {
+                        showToast('Không tải được dữ liệu từ Google Sheets');
+                    }
+                }
+            }
+
+            async function pushIncidentToCloud(action, incidentObj) {
+                if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf('http') !== 0) return;
+                try {
+                    const res = await fetch(APPS_SCRIPT_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: action, incident: incidentObj })
+                    });
+                    const json = await res.json();
+                    if (!json || !json.ok) {
+                        showToast('Google Sheets báo lỗi lưu dữ liệu');
+                    }
+                } catch (err) {
+                    showToast('Lỗi kết nối khi đồng bộ lên Google Sheets');
+                }
+            }
+
             function getRouteById(id) {
                 return MANAGED_ROUTES.find(function (r) { return r.id === id; }) || null;
             }
 
-            // Helper tìm trạm theo ID
             function getStationById(id) {
                 return TOPOLOGY_STATIONS.find(function (s) { return s.id === id; }) || null;
             }
 
-            // Nội suy tọa độ địa lý cho sự cố nếu người dùng chưa nhập trực tiếp
             function estimateIncidentCoords(routeId) {
                 const route = getRouteById(routeId);
                 if (!route) return [18.6796, 105.6813];
@@ -1605,7 +1999,6 @@
                 ];
             }
 
-            // Kiểm tra trạng thái hiện tại của một tuyến cáp từ danh sách sự cố
             function getRouteAlertState(routeId) {
                 const related = incidents.filter(function (inc) {
                     return inc.routeId === routeId && inc.status !== 'Đã khắc phục';
@@ -1615,9 +2008,6 @@
                 return hasBreak ? 'BREAK' : 'DEGRADED';
             }
 
-            // -----------------------------------------------------------------
-            // 1. ĐỒNG HỒ THỜI GIAN THỰC & TOAST
-            // -----------------------------------------------------------------
             function updateClock() {
                 const now = new Date();
                 const hh = String(now.getHours()).padStart(2, '0');
@@ -1645,9 +2035,6 @@
                 }, 3200);
             }
 
-            // -----------------------------------------------------------------
-            // 2. TÍNH TOÁN ĐỘNG 4 THẺ KPI
-            // -----------------------------------------------------------------
             function renderKpis() {
                 const activeList = incidents.filter(function (i) { return i.status !== 'Đã khắc phục'; });
                 const resolvedList = incidents.filter(function (i) { return i.status === 'Đã khắc phục'; });
@@ -1657,7 +2044,6 @@
                 }).length;
                 const degradedCount = activeList.filter(function (i) { return i.type === 'Suy hao lớn'; }).length;
 
-                // Tính MTTR trung bình từ các sự cố đã khắc phục (hoặc toàn bộ nếu chưa có sự cố resolved)
                 const basisForMttr = resolvedList.length > 0 ? resolvedList : incidents;
                 const avgMin = basisForMttr.length > 0
                     ? Math.round(basisForMttr.reduce(function (sum, item) { return sum + (item.durationMinutes || 60); }, 0) / basisForMttr.length)
@@ -1665,10 +2051,8 @@
                 const mttrHours = Math.floor(avgMin / 60);
                 const mttrMins = avgMin % 60;
 
-                // Tính SLA động dựa trên số sự cố đang mở
                 const slaPercent = Math.max(98.50, 100 - activeList.length * 0.04);
 
-                // Đếm số tuyến thông suốt trên tổng 40 tuyến
                 const healthyRoutes = MANAGED_ROUTES.filter(function (r) {
                     return getRouteAlertState(r.id) === 'OK';
                 }).length;
@@ -1683,9 +2067,6 @@
                 document.getElementById('kpiHealthyRoutes').textContent = healthyRoutes + '/' + MANAGED_ROUTES.length + ' tuyến thông suốt';
             }
 
-            // -----------------------------------------------------------------
-            // 3. BẢN ĐỒ ĐỊA LÝ LEAFLET + LỚP NỀN GOOGLE MAPS & SƠ ĐỒ DỰ PHÒNG
-            // -----------------------------------------------------------------
             function getGoogleTileUrl(mode) {
                 if (mode === 'satellite') return 'https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}';
                 if (mode === 'hybrid') return 'https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}';
@@ -1840,7 +2221,6 @@
                 });
             }
 
-            // Tạo danh sách điểm tọa độ có độ lệch song song nhẹ nhàng giữa các sợi E01-E04
             function getOffsetLatLngs(stA, stB, offsetUnits, isArchRoute) {
                 const dLat = stB.lat - stA.lat;
                 const dLng = stB.lng - stA.lng;
@@ -1848,7 +2228,6 @@
                 const nLat = -dLng / dist;
                 const nLng = dLat / dist;
 
-                // Chuyển đổi đơn vị offset sang độ kinh/vĩ tuyến nhỏ (~0.008 độ mỗi bước)
                 const latShift = nLat * (offsetUnits * 0.0085);
                 const lngShift = nLng * (offsetUnits * 0.0085);
 
@@ -1873,7 +2252,6 @@
                 stationLayerGroup.clearLayers();
                 incidentLayerGroup.clearLayers();
 
-                // 1. Vẽ 40 tuyến cáp trên bản đồ địa lý
                 MANAGED_ROUTES.forEach(function (route) {
                     const stA = getStationById(route.from);
                     const stB = getStationById(route.to);
@@ -1913,7 +2291,6 @@
                     polyline.addTo(cableLayerGroup);
                 });
 
-                // 2. Vẽ các nút trạm truyền dẫn
                 TOPOLOGY_STATIONS.forEach(function (st) {
                     const icon = window.L.divIcon({
                         className: 'station-dot-icon',
@@ -1934,13 +2311,12 @@
                     marker.addTo(stationLayerGroup);
                 });
 
-                // 3. Vẽ marker các sự cố đang xử lý / chờ OTDR / đang hàn nối
                 incidents.forEach(function (inc) {
                     if (inc.status === 'Đã khắc phục') return;
                     const route = getRouteById(inc.routeId);
                     if (activeCorridor !== 'ALL' && (!route || route.corridor !== activeCorridor)) return;
 
-                    const coords = (typeof inc.lat === 'number' && typeof inc.lng === 'number')
+                    const coords = (typeof inc.lat === 'number' && !Number.isNaN(inc.lat) && typeof inc.lng === 'number' && !Number.isNaN(inc.lng) && inc.lat !== 0 && inc.lng !== 0)
                         ? [inc.lat, inc.lng]
                         : estimateIncidentCoords(inc.routeId);
 
@@ -1974,7 +2350,6 @@
                 cablesGroup.innerHTML = '';
                 stationsGroup.innerHTML = '';
 
-                // Vẽ các tuyến cáp trên sơ đồ dự phòng
                 MANAGED_ROUTES.forEach(function (route) {
                     const stA = getStationById(route.from);
                     const stB = getStationById(route.to);
@@ -2031,7 +2406,6 @@
                     cablesGroup.appendChild(pathEl);
                 });
 
-                // Vẽ các nút trạm trên sơ đồ dự phòng
                 TOPOLOGY_STATIONS.forEach(function (st) {
                     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
 
@@ -2058,9 +2432,6 @@
                 });
             }
 
-            // -----------------------------------------------------------------
-            // 4. DANH SÁCH 40 TUYẾN CÁP & CHỌN TUYẾN
-            // -----------------------------------------------------------------
             window.setCorridorTab = function (corridor) {
                 activeCorridor = corridor;
                 if (selectedRouteId) {
@@ -2217,9 +2588,6 @@
                 document.getElementById('routeListCountBadge').textContent = shownCount + ' tuyến';
             }
 
-            // -----------------------------------------------------------------
-            // 5. BẢNG THEO DÕI SỰ CỐ & BỘ LỌC
-            // -----------------------------------------------------------------
             window.syncCorridorFromTableFilter = function () {
                 const val = document.getElementById('incidentCorridorFilter').value;
                 setCorridorTab(val);
@@ -2244,9 +2612,10 @@
 
                 const filtered = incidents.filter(function (inc) {
                     const route = getRouteById(inc.routeId);
+                    const stationName = inc.stationOrg || inc.station || '';
                     if (selectedRouteId && inc.routeId !== selectedRouteId) return false;
                     if (activeCorridor !== 'ALL' && (!route || route.corridor !== activeCorridor)) return false;
-                    if (stationFilter !== 'ALL' && inc.station !== stationFilter) return false;
+                    if (stationFilter !== 'ALL' && stationName !== stationFilter) return false;
                     if (statusFilter !== 'ALL' && inc.status !== statusFilter) return false;
 
                     if (!keyword) return true;
@@ -2254,7 +2623,7 @@
                         inc.id,
                         inc.type,
                         inc.location,
-                        inc.station || '',
+                        stationName,
                         inc.team,
                         inc.status,
                         route ? route.code : '',
@@ -2275,6 +2644,7 @@
 
                 filtered.forEach(function (inc) {
                     const route = getRouteById(inc.routeId);
+                    const stationName = inc.stationOrg || inc.station || 'Chưa phân trạm';
                     const tr = document.createElement('tr');
 
                     let statusBadgeClass = 'badge-warning';
@@ -2300,7 +2670,7 @@
                         '</td>' +
                         '<td><span class="badge ' + statusBadgeClass + '">' + escapeHtml(inc.status) + '</span></td>' +
                         '<td>' +
-                            '<div style="font-weight: 700; color: var(--vnpt-blue-dark);">' + escapeHtml(inc.station || 'Chưa phân trạm') + '</div>' +
+                            '<div style="font-weight: 700; color: var(--vnpt-blue-dark);">' + escapeHtml(stationName) + '</div>' +
                             '<div style="font-size: 12px; color: var(--text-main); margin-top: 2px;">' + escapeHtml(inc.team) + '</div>' +
                         '</td>' +
                         '<td>' +
@@ -2311,9 +2681,6 @@
                 });
             }
 
-            // -----------------------------------------------------------------
-            // 6. MODAL THÊM SỰ CỐ MỚI & CẬP NHẬT NHẬT KÝ OTDR / HÀN NỐI
-            // -----------------------------------------------------------------
             window.populateStaffByStation = function () {
                 const stationSelect = document.getElementById('newStationOrgSelect');
                 const staffSelect = document.getElementById('newStaffSelect');
@@ -2405,15 +2772,16 @@
                 const hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
 
                 const newId = 'SC-2026-' + String(Math.floor(1000 + Math.random() * 9000));
+                const authorName = loggedInUser || 'NOC Nghệ An';
                 const initialLogs = [
                     {
                         time: hm,
-                        author: 'NOC Nghệ An',
+                        author: authorName,
                         text: note || ('Khởi tạo sự cố ' + type + ' tại ' + location + ', phân công ' + teamLabel + '.')
                     }
                 ];
 
-                incidents.unshift({
+                const newIncident = {
                     id: newId,
                     routeId: routeId,
                     type: type,
@@ -2428,11 +2796,14 @@
                     team: teamLabel,
                     durationMinutes: 45,
                     logs: initialLogs
-                });
+                };
+
+                incidents.unshift(newIncident);
 
                 closeCreateModal();
                 refreshAll();
-                showToast('Đã tạo sự cố ' + newId + ' (' + teamLabel + ') và cập nhật bản đồ');
+                pushIncidentToCloud('create', newIncident);
+                showToast('Đã tạo sự cố ' + newId + ' và đồng bộ Google Sheets');
             };
 
             window.openDetailModal = function (incidentId) {
@@ -2441,11 +2812,12 @@
                 currentDetailId = inc.id;
 
                 const route = getRouteById(inc.routeId);
+                const stationName = inc.stationOrg || inc.station || 'Chưa phân trạm';
                 document.getElementById('detailModalTitle').textContent = 'Sự cố ' + inc.id + ' — ' + (route ? route.code : inc.routeId);
                 document.getElementById('detailSummaryBox').innerHTML =
                     '<div><strong>Tuyến cáp:</strong> ' + escapeHtml(route ? (route.code + ' • ' + route.corridorName + ' • ' + route.segment + ' (' + route.lengthText + ')') : inc.routeId) + '</div>' +
                     '<div style="margin-top: 4px;"><strong>Loại / Ưu tiên:</strong> ' + escapeHtml(inc.type) + ' • ' + escapeHtml(inc.priority) + '</div>' +
-                    '<div style="margin-top: 4px;"><strong>Tổ trạm xử lý:</strong> ' + escapeHtml(inc.station || 'Chưa phân trạm') + ' • <strong>Nhân sự ứng cứu:</strong> ' + escapeHtml(inc.team) + '</div>' +
+                    '<div style="margin-top: 4px;"><strong>Tổ trạm xử lý:</strong> ' + escapeHtml(stationName) + ' • <strong>Nhân sự ứng cứu:</strong> ' + escapeHtml(inc.team) + '</div>' +
                     '<div style="margin-top: 4px;"><strong>Thời gian báo:</strong> <span class="font-mono">' + escapeHtml(inc.timeReported) + '</span></div>';
 
                 const statusSelect = document.getElementById('detailStatusSelect');
@@ -2497,13 +2869,14 @@
                 const hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
                 inc.logs.push({
                     time: hm,
-                    author: 'Điều hành NOC',
+                    author: loggedInUser || 'Điều hành NOC',
                     text: text
                 });
 
                 input.value = '';
                 renderDetailLogs(inc);
-                showToast('Đã thêm nhật ký xử lý lúc ' + hm);
+                pushIncidentToCloud('update', inc);
+                showToast('Đã ghi nhật ký lúc ' + hm + ' và đồng bộ');
             };
 
             window.saveDetailChanges = function () {
@@ -2523,13 +2896,14 @@
                     const hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
                     inc.logs.push({
                         time: hm,
-                        author: 'Điều hành NOC',
+                        author: loggedInUser || 'Điều hành NOC',
                         text: 'Chuyển trạng thái sự cố sang: ' + nextStatus + '.'
                     });
                 }
 
                 closeDetailModal();
                 refreshAll();
+                pushIncidentToCloud('update', inc);
                 showToast('Đã cập nhật trạng thái sự cố ' + inc.id);
             };
 
@@ -2538,7 +2912,6 @@
                 currentDetailId = null;
             };
 
-            // Thoát an toàn chuỗi HTML
             function escapeHtml(str) {
                 return String(str || '')
                     .replace(/&/g, '&amp;')
@@ -2548,7 +2921,6 @@
                     .replace(/'/g, '&#39;');
             }
 
-            // Làm mới toàn bộ giao diện
             function refreshAll() {
                 renderKpis();
                 renderGeoMapLayers();
@@ -2556,7 +2928,6 @@
                 renderIncidentTable();
             }
 
-            // Khởi chạy khi tải trang
             document.addEventListener('DOMContentLoaded', function () {
                 updateClock();
                 setInterval(updateClock, 1000);
@@ -2564,6 +2935,11 @@
                 populateStaffByStation();
                 initGeoMap();
                 refreshAll();
+                initAuthSession();
+                loadIncidentsFromCloud(true);
+                setInterval(function () {
+                    loadIncidentsFromCloud(true);
+                }, 30000);
             });
         })();
     </script>
