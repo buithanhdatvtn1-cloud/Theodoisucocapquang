@@ -670,7 +670,7 @@
 
         .route-right {
             text-align: right;
-            shrink: 0;
+            flex-shrink: 0;
             display: flex;
             flex-direction: column;
             align-items: flex-end;
@@ -1368,6 +1368,9 @@
         (function () {
             'use strict';
 
+            // URL Google Apps Script đồng bộ dữ liệu đa thiết bị
+            const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwZdUT7r89uEnsDU80g6RDmsMxg5KkElyZ8QMMmCFePwZ2WWchL5sKbZXnj_pAfx-ittg/exec';
+
             // -----------------------------------------------------------------
             // A. DANH MỤC ĐẦY ĐỦ 40 TUYẾN CÁP QUANG THUỘC 5 HÀNH LANG
             // -----------------------------------------------------------------
@@ -1387,7 +1390,7 @@
                 { id: 'QL1A-02', code: 'E01-NBH-THA', corridor: 'QL1A', corridorName: 'Đường QL1A', segment: 'Ninh Bình - Thanh Hóa', lengthText: '65km', lengthNum: 65, from: 'NBH', to: 'THA', offset: -6 },
                 { id: 'QL1A-03', code: 'E01-THA-VIH', corridor: 'QL1A', corridorName: 'Đường QL1A', segment: 'Thanh Hóa - Vinh', lengthText: '152km', lengthNum: 152, from: 'THA', to: 'VIH', offset: -6 },
                 { id: 'QL1A-04', code: 'E01-HTH-KNM', corridor: 'QL1A', corridorName: 'Đường QL1A', segment: 'Hà Tĩnh - Kỳ Nam', lengthText: '89,620km', lengthNum: 89.62, from: 'HTH', to: 'KNM', offset: -6 },
-                { id: 'QL1A-05', code: 'E01-HNM-NBH', corridor: 'QL1A', corridorName: 'Đường QL1A', segment: 'Hà Nam - Ninh Bình', lengthText: '39km', lengthNum: -6, from: 'HNM', to: 'NBH', offset: -5 },
+                { id: 'QL1A-05', code: 'E01-HNM-NBH', corridor: 'QL1A', corridorName: 'Đường QL1A', segment: 'Hà Nam - Ninh Bình', lengthText: '39km', lengthNum: 39, from: 'HNM', to: 'NBH', offset: -5 },
                 { id: 'QL1A-06', code: 'E02-NBH-THA', corridor: 'QL1A', corridorName: 'Đường QL1A', segment: 'Ninh Bình - Thanh Hóa', lengthText: '69km', lengthNum: 69, from: 'NBH', to: 'THA', offset: 0 },
                 { id: 'QL1A-07', code: 'E02-THA-VIH', corridor: 'QL1A', corridorName: 'Đường QL1A', segment: 'Thanh Hóa - Vinh', lengthText: '164km', lengthNum: 164, from: 'THA', to: 'VIH', offset: 0 },
                 { id: 'QL1A-08', code: 'E02-HNM-NBH', corridor: 'QL1A', corridorName: 'Đường QL1A', segment: 'Hà Nam - Ninh Bình', lengthText: '46,4km', lengthNum: 46.4, from: 'HNM', to: 'NBH', offset: 5 },
@@ -1422,10 +1425,6 @@
                 { id: 'QL10-02', code: 'E02-NĐH-NBH', corridor: 'QL10', corridorName: 'Đường QL10', segment: 'Nam Định - Ninh Bình', lengthText: '35,2km', lengthNum: 35.2, from: 'NDH', to: 'NBH', offset: 0 },
                 { id: 'QL10-03', code: 'E03-NĐH_NBH', corridor: 'QL10', corridorName: 'Đường QL10', segment: 'Nam Định - Ninh Bình', lengthText: '35,4km', lengthNum: 35.4, from: 'NDH', to: 'NBH', offset: 5 }
             ];
-
-            // Sửa lengthNum cho QL1A-05 (39km)
-            const q1a05 = MANAGED_ROUTES.find(function (r) { return r.id === 'QL1A-05'; });
-            if (q1a05) q1a05.lengthNum = 39;
 
             // Danh sách 6 Tổ trạm xử lý & Nhân sự ứng cứu tương ứng
             const STATION_STAFF_MAP = {
@@ -1479,7 +1478,7 @@
             };
 
             // -----------------------------------------------------------------
-            // C. DỮ LIỆU SỰ CỐ KHỞI TẠO
+            // C. DỮ LIỆU SỰ CỐ KHỞI TẠO (SẼ ĐỒNG BỘ VỚI GOOGLE SHEETS)
             // -----------------------------------------------------------------
             let incidents = [
                 {
@@ -1582,6 +1581,51 @@
             let startPointerX = 0;
             let startPointerY = 0;
 
+            // -----------------------------------------------------------------
+            // D. ĐỒNG BỘ DỮ LIỆU QUA GOOGLE APPS SCRIPT & GOOGLE SHEETS
+            // -----------------------------------------------------------------
+            async function loadIncidentsFromCloud(silent) {
+                if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf('http') !== 0) return;
+                try {
+                    const res = await fetch(APPS_SCRIPT_URL + '?t=' + Date.now());
+                    const json = await res.json();
+                    if (json && json.ok && Array.isArray(json.incidents) && json.incidents.length > 0) {
+                        incidents = json.incidents;
+                        refreshAll();
+                        if (currentDetailId) {
+                            const updatedCurrent = incidents.find(function (item) { return item.id === currentDetailId; });
+                            if (updatedCurrent) {
+                                renderDetailLogs(updatedCurrent);
+                            }
+                        }
+                        if (!silent) {
+                            showToast('Đã đồng bộ ' + incidents.length + ' sự cố từ Google Sheets');
+                        }
+                    }
+                } catch (err) {
+                    if (!silent) {
+                        showToast('Không tải được dữ liệu từ Google Sheets');
+                    }
+                }
+            }
+
+            async function pushIncidentToCloud(action, incidentObj) {
+                if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf('http') !== 0) return;
+                try {
+                    const res = await fetch(APPS_SCRIPT_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: action, incident: incidentObj })
+                    });
+                    const json = await res.json();
+                    if (!json || !json.ok) {
+                        showToast('Google Sheets báo lỗi lưu dữ liệu');
+                    }
+                } catch (err) {
+                    showToast('Lỗi kết nối khi đồng bộ lên Google Sheets');
+                }
+            }
+
             // Helper tìm tuyến cáp theo ID
             function getRouteById(id) {
                 return MANAGED_ROUTES.find(function (r) { return r.id === id; }) || null;
@@ -1657,7 +1701,6 @@
                 }).length;
                 const degradedCount = activeList.filter(function (i) { return i.type === 'Suy hao lớn'; }).length;
 
-                // Tính MTTR trung bình từ các sự cố đã khắc phục (hoặc toàn bộ nếu chưa có sự cố resolved)
                 const basisForMttr = resolvedList.length > 0 ? resolvedList : incidents;
                 const avgMin = basisForMttr.length > 0
                     ? Math.round(basisForMttr.reduce(function (sum, item) { return sum + (item.durationMinutes || 60); }, 0) / basisForMttr.length)
@@ -1665,10 +1708,8 @@
                 const mttrHours = Math.floor(avgMin / 60);
                 const mttrMins = avgMin % 60;
 
-                // Tính SLA động dựa trên số sự cố đang mở
                 const slaPercent = Math.max(98.50, 100 - activeList.length * 0.04);
 
-                // Đếm số tuyến thông suốt trên tổng 40 tuyến
                 const healthyRoutes = MANAGED_ROUTES.filter(function (r) {
                     return getRouteAlertState(r.id) === 'OK';
                 }).length;
@@ -1840,7 +1881,6 @@
                 });
             }
 
-            // Tạo danh sách điểm tọa độ có độ lệch song song nhẹ nhàng giữa các sợi E01-E04
             function getOffsetLatLngs(stA, stB, offsetUnits, isArchRoute) {
                 const dLat = stB.lat - stA.lat;
                 const dLng = stB.lng - stA.lng;
@@ -1848,7 +1888,6 @@
                 const nLat = -dLng / dist;
                 const nLng = dLat / dist;
 
-                // Chuyển đổi đơn vị offset sang độ kinh/vĩ tuyến nhỏ (~0.008 độ mỗi bước)
                 const latShift = nLat * (offsetUnits * 0.0085);
                 const lngShift = nLng * (offsetUnits * 0.0085);
 
@@ -1873,7 +1912,6 @@
                 stationLayerGroup.clearLayers();
                 incidentLayerGroup.clearLayers();
 
-                // 1. Vẽ 40 tuyến cáp trên bản đồ địa lý
                 MANAGED_ROUTES.forEach(function (route) {
                     const stA = getStationById(route.from);
                     const stB = getStationById(route.to);
@@ -1913,7 +1951,6 @@
                     polyline.addTo(cableLayerGroup);
                 });
 
-                // 2. Vẽ các nút trạm truyền dẫn
                 TOPOLOGY_STATIONS.forEach(function (st) {
                     const icon = window.L.divIcon({
                         className: 'station-dot-icon',
@@ -1934,13 +1971,12 @@
                     marker.addTo(stationLayerGroup);
                 });
 
-                // 3. Vẽ marker các sự cố đang xử lý / chờ OTDR / đang hàn nối
                 incidents.forEach(function (inc) {
                     if (inc.status === 'Đã khắc phục') return;
                     const route = getRouteById(inc.routeId);
                     if (activeCorridor !== 'ALL' && (!route || route.corridor !== activeCorridor)) return;
 
-                    const coords = (typeof inc.lat === 'number' && typeof inc.lng === 'number')
+                    const coords = (typeof inc.lat === 'number' && !Number.isNaN(inc.lat) && typeof inc.lng === 'number' && !Number.isNaN(inc.lng) && inc.lat !== 0 && inc.lng !== 0)
                         ? [inc.lat, inc.lng]
                         : estimateIncidentCoords(inc.routeId);
 
@@ -1974,7 +2010,6 @@
                 cablesGroup.innerHTML = '';
                 stationsGroup.innerHTML = '';
 
-                // Vẽ các tuyến cáp trên sơ đồ dự phòng
                 MANAGED_ROUTES.forEach(function (route) {
                     const stA = getStationById(route.from);
                     const stB = getStationById(route.to);
@@ -2031,7 +2066,6 @@
                     cablesGroup.appendChild(pathEl);
                 });
 
-                // Vẽ các nút trạm trên sơ đồ dự phòng
                 TOPOLOGY_STATIONS.forEach(function (st) {
                     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
 
@@ -2244,9 +2278,10 @@
 
                 const filtered = incidents.filter(function (inc) {
                     const route = getRouteById(inc.routeId);
+                    const stationName = inc.stationOrg || inc.station || '';
                     if (selectedRouteId && inc.routeId !== selectedRouteId) return false;
                     if (activeCorridor !== 'ALL' && (!route || route.corridor !== activeCorridor)) return false;
-                    if (stationFilter !== 'ALL' && inc.station !== stationFilter) return false;
+                    if (stationFilter !== 'ALL' && stationName !== stationFilter) return false;
                     if (statusFilter !== 'ALL' && inc.status !== statusFilter) return false;
 
                     if (!keyword) return true;
@@ -2254,7 +2289,7 @@
                         inc.id,
                         inc.type,
                         inc.location,
-                        inc.station || '',
+                        stationName,
                         inc.team,
                         inc.status,
                         route ? route.code : '',
@@ -2275,6 +2310,7 @@
 
                 filtered.forEach(function (inc) {
                     const route = getRouteById(inc.routeId);
+                    const stationName = inc.stationOrg || inc.station || 'Chưa phân trạm';
                     const tr = document.createElement('tr');
 
                     let statusBadgeClass = 'badge-warning';
@@ -2300,7 +2336,7 @@
                         '</td>' +
                         '<td><span class="badge ' + statusBadgeClass + '">' + escapeHtml(inc.status) + '</span></td>' +
                         '<td>' +
-                            '<div style="font-weight: 700; color: var(--vnpt-blue-dark);">' + escapeHtml(inc.station || 'Chưa phân trạm') + '</div>' +
+                            '<div style="font-weight: 700; color: var(--vnpt-blue-dark);">' + escapeHtml(stationName) + '</div>' +
                             '<div style="font-size: 12px; color: var(--text-main); margin-top: 2px;">' + escapeHtml(inc.team) + '</div>' +
                         '</td>' +
                         '<td>' +
@@ -2413,7 +2449,7 @@
                     }
                 ];
 
-                incidents.unshift({
+                const newIncident = {
                     id: newId,
                     routeId: routeId,
                     type: type,
@@ -2428,11 +2464,14 @@
                     team: teamLabel,
                     durationMinutes: 45,
                     logs: initialLogs
-                });
+                };
+
+                incidents.unshift(newIncident);
 
                 closeCreateModal();
                 refreshAll();
-                showToast('Đã tạo sự cố ' + newId + ' (' + teamLabel + ') và cập nhật bản đồ');
+                pushIncidentToCloud('create', newIncident);
+                showToast('Đã tạo sự cố ' + newId + ' và đồng bộ Google Sheets');
             };
 
             window.openDetailModal = function (incidentId) {
@@ -2441,11 +2480,12 @@
                 currentDetailId = inc.id;
 
                 const route = getRouteById(inc.routeId);
+                const stationName = inc.stationOrg || inc.station || 'Chưa phân trạm';
                 document.getElementById('detailModalTitle').textContent = 'Sự cố ' + inc.id + ' — ' + (route ? route.code : inc.routeId);
                 document.getElementById('detailSummaryBox').innerHTML =
                     '<div><strong>Tuyến cáp:</strong> ' + escapeHtml(route ? (route.code + ' • ' + route.corridorName + ' • ' + route.segment + ' (' + route.lengthText + ')') : inc.routeId) + '</div>' +
                     '<div style="margin-top: 4px;"><strong>Loại / Ưu tiên:</strong> ' + escapeHtml(inc.type) + ' • ' + escapeHtml(inc.priority) + '</div>' +
-                    '<div style="margin-top: 4px;"><strong>Tổ trạm xử lý:</strong> ' + escapeHtml(inc.station || 'Chưa phân trạm') + ' • <strong>Nhân sự ứng cứu:</strong> ' + escapeHtml(inc.team) + '</div>' +
+                    '<div style="margin-top: 4px;"><strong>Tổ trạm xử lý:</strong> ' + escapeHtml(stationName) + ' • <strong>Nhân sự ứng cứu:</strong> ' + escapeHtml(inc.team) + '</div>' +
                     '<div style="margin-top: 4px;"><strong>Thời gian báo:</strong> <span class="font-mono">' + escapeHtml(inc.timeReported) + '</span></div>';
 
                 const statusSelect = document.getElementById('detailStatusSelect');
@@ -2503,7 +2543,8 @@
 
                 input.value = '';
                 renderDetailLogs(inc);
-                showToast('Đã thêm nhật ký xử lý lúc ' + hm);
+                pushIncidentToCloud('update', inc);
+                showToast('Đã ghi nhật ký lúc ' + hm + ' và đồng bộ');
             };
 
             window.saveDetailChanges = function () {
@@ -2530,6 +2571,7 @@
 
                 closeDetailModal();
                 refreshAll();
+                pushIncidentToCloud('update', inc);
                 showToast('Đã cập nhật trạng thái sự cố ' + inc.id);
             };
 
@@ -2564,6 +2606,10 @@
                 populateStaffByStation();
                 initGeoMap();
                 refreshAll();
+                loadIncidentsFromCloud(true);
+                setInterval(function () {
+                    loadIncidentsFromCloud(true);
+                }, 30000);
             });
         })();
     </script>
