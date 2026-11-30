@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>Theo dõi sự cố cáp quang VNPT Net1-Đài VT Nghệ An</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
     <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -1136,6 +1139,8 @@
                     <div id="liveClockTime" class="clock-time font-mono">--:--:--</div>
                     <div id="liveClockDate" class="clock-date">--/--/----</div>
                 </div>
+                <button type="button" class="btn btn-ghost-light" onclick="loadIncidentsFromCloud(false)" title="Tải lại dữ liệu mới nhất từ Google Sheets">↻ Đồng bộ</button>
+                <button type="button" class="btn btn-ghost-light" style="background: rgba(220, 38, 38, 0.85); border-color: rgba(254, 202, 202, 0.55);" onclick="discardActiveIncidents()" title="Bỏ toàn bộ sự cố đang tạo / đang xử lý trên web và Google Sheets">Bỏ sự cố đang tạo</button>
                 <button type="button" class="btn btn-primary" onclick="openCreateModal()">
                     <span>+ Báo cáo sự cố</span>
                 </button>
@@ -1504,7 +1509,7 @@
             'use strict';
 
             // URL Google Apps Script đồng bộ dữ liệu đa thiết bị
-            const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyhA0KCdrAVhe0AIWtip37UIZKU2CwF5ZBLBOdZnh_DBQU_mewzFqHhkihcgp1LaKZiRw/exec';
+            const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzp1lXRe_g1ByMAkaW1ro5LAFU8n4RYxLBaklvDqbrJWjxcL5udACtKS76BqYnqmmozCg/exec';
 
             // -----------------------------------------------------------------
             // X. QUẢN LÝ TÀI KHOẢN & BẮT BUỘC ĐỔI MẬT KHẨU (>= 6 KÝ TỰ)
@@ -1562,7 +1567,7 @@
             async function syncUsersFromCloud() {
                 if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf('http') !== 0) return;
                 try {
-                    const res = await fetch(APPS_SCRIPT_URL + '?type=users&t=' + Date.now());
+                    const res = await fetch(APPS_SCRIPT_URL + '?type=users&_ts=' + Date.now(), { cache: 'no-store' });
                     const json = await res.json();
                     if (json && json.ok && json.users && typeof json.users === 'object') {
                         ALLOWED_ACCOUNTS.forEach(function (acc) {
@@ -1839,83 +1844,8 @@
                 QL10: '#F472B6'
             };
 
-            let incidents = [
-                {
-                    id: 'SC-2026-0101',
-                    routeId: 'QL1A-03',
-                    type: 'Đứt cáp',
-                    priority: 'P1 - Khẩn cấp',
-                    stationOrg: 'Trạm Thanh Hóa',
-                    staff: 'Nguyễn Văn Cương',
-                    location: 'Km 418+600 (Diễn Châu - Nghệ An)',
-                    lat: 19.0150,
-                    lng: 105.6350,
-                    timeReported: '2026-11-30 19:20',
-                    status: 'Đang xử lý',
-                    team: 'Trạm Thanh Hóa - Nguyễn Văn Cương',
-                    durationMinutes: 95,
-                    logs: [
-                        { time: '19:20', author: 'NOC Nghệ An', text: 'Phát hiện mất tín hiệu quang trên tuyến E01-THA-VIH, đo OTDR xác định đứt tại Km 418+600.' },
-                        { time: '19:42', author: 'Nguyễn Văn Cương', text: 'Tổ ứng cứu đã tiếp cận hiện trường, đang đào mở hào cáp và chuẩn bị máy hàn quang.' }
-                    ]
-                },
-                {
-                    id: 'SC-2026-0102',
-                    routeId: 'HCM-02',
-                    type: 'Suy hao lớn',
-                    priority: 'P2 - Cao',
-                    stationOrg: 'Tổ kỹ thuật',
-                    staff: 'Bùi Thanh Đạt',
-                    location: 'Km 64+200 (Ngọc Lặc - Tân Kỳ)',
-                    lat: 19.5760,
-                    lng: 105.3070,
-                    timeReported: '2026-11-30 18:05',
-                    status: 'Chờ đo kiểm OTDR',
-                    team: 'Tổ kỹ thuật - Bùi Thanh Đạt',
-                    durationMinutes: 110,
-                    logs: [
-                        { time: '18:05', author: 'NOC Nghệ An', text: 'Cảnh báo suy hao tăng 6.8 dB trên tuyến E01-R2-TKY.' }
-                    ]
-                },
-                {
-                    id: 'SC-2026-0103',
-                    routeId: 'QL8A-04',
-                    type: 'Đứt cáp',
-                    priority: 'P1 - Khẩn cấp',
-                    stationOrg: 'Trạm Hà Tĩnh',
-                    staff: 'Phan Thanh Hà',
-                    location: 'Km 51+100 (Hương Sơn - Cầu Treo)',
-                    lat: 18.4210,
-                    lng: 105.2410,
-                    timeReported: '2026-11-30 14:15',
-                    status: 'Đã khắc phục',
-                    team: 'Trạm Hà Tĩnh - Phan Thanh Hà',
-                    durationMinutes: 105,
-                    logs: [
-                        { time: '14:15', author: 'NOC Nghệ An', text: 'Ghi nhận đứt cáp E01-HSN-CTO tại Km 51+100 do sạt lở taluy.' },
-                        { time: '16:00', author: 'Phan Thanh Hà', text: 'Hoàn tất hàn nối 24 sợi, đo OTDR đạt chuẩn, thông tuyến an toàn.' }
-                    ]
-                },
-                {
-                    id: 'SC-2026-0104',
-                    routeId: 'QL21-01',
-                    type: 'Suy hao lớn',
-                    priority: 'P3 - Trung bình',
-                    stationOrg: 'Trạm Hà Nam',
-                    staff: 'Nguyễn Văn Chiến',
-                    location: 'Km 19+800 (Hà Nam - Nam Định)',
-                    lat: 20.4900,
-                    lng: 106.0380,
-                    timeReported: '2026-11-30 11:30',
-                    status: 'Đã khắc phục',
-                    team: 'Trạm Hà Nam - Nguyễn Văn Chiến',
-                    durationMinutes: 80,
-                    logs: [
-                        { time: '11:30', author: 'NOC Nghệ An', text: 'Suy hao 4.2 dB trên tuyến E01-HNM-NĐH.' },
-                        { time: '12:50', author: 'Nguyễn Văn Chiến', text: 'Vệ sinh đầu nối ODF và cân chỉnh suy hao về mức bình thường.' }
-                    ]
-                }
-            ];
+            const INCIDENTS_CACHE_KEY = 'vnpt_nghean_incidents_cache_v1';
+            let incidents = [];
 
             let activeCorridor = 'ALL';
             let selectedRouteId = null;
@@ -1937,13 +1867,57 @@
             let startPointerX = 0;
             let startPointerY = 0;
 
-            async function loadIncidentsFromCloud(silent) {
+            function purgeLocalIncidentDrafts() {
+                try {
+                    localStorage.removeItem(INCIDENTS_CACHE_KEY);
+                    const toDelete = [];
+                    for (let i = 0; i < localStorage.length; i++) {
+                        const k = localStorage.key(i);
+                        if (k && k !== AUTH_STORAGE_KEY && /incident|suco|draft|temp/i.test(k)) {
+                            toDelete.push(k);
+                        }
+                    }
+                    toDelete.forEach(function (k) { localStorage.removeItem(k); });
+                } catch (err) {}
+            }
+
+            function normalizeCloudIncident(raw) {
+                if (!raw || typeof raw !== 'object') return null;
+                let logs = raw.logs;
+                if (typeof logs === 'string') {
+                    try { logs = JSON.parse(logs); } catch (e) { logs = []; }
+                }
+                if (!Array.isArray(logs)) logs = [];
+                return {
+                    id: String(raw.id || '').trim(),
+                    routeId: String(raw.routeId || '').trim(),
+                    type: String(raw.type || 'Đứt cáp').trim(),
+                    priority: String(raw.priority || 'P1 - Khẩn cấp').trim(),
+                    stationOrg: String(raw.stationOrg || raw.station || 'Tổ kỹ thuật').trim(),
+                    staff: String(raw.staff || '').trim(),
+                    location: String(raw.location || '').trim(),
+                    lat: Number(raw.lat) || 0,
+                    lng: Number(raw.lng) || 0,
+                    timeReported: String(raw.timeReported || '').trim(),
+                    status: String(raw.status || 'Đang xử lý').trim(),
+                    team: String(raw.team || '').trim(),
+                    durationMinutes: Number(raw.durationMinutes) || 60,
+                    logs: logs
+                };
+            }
+
+            window.loadIncidentsFromCloud = async function (silent) {
                 if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf('http') !== 0) return;
                 try {
-                    const res = await fetch(APPS_SCRIPT_URL + '?t=' + Date.now());
+                    const freshUrl = APPS_SCRIPT_URL + '?excludeDrafts=true&_ts=' + Date.now() + '&r=' + Math.random().toString(36).slice(2);
+                    const res = await fetch(freshUrl, { cache: 'no-store' });
                     const json = await res.json();
-                    if (json && json.ok && Array.isArray(json.incidents) && json.incidents.length > 0) {
-                        incidents = json.incidents;
+                    if (json && json.ok && Array.isArray(json.incidents)) {
+                        incidents = json.incidents
+                            .map(normalizeCloudIncident)
+                            .filter(function (item) {
+                                return item && item.id && item.status !== 'Đã hủy' && item.status !== 'Nháp';
+                            });
                         refreshAll();
                         if (currentDetailId) {
                             const updatedCurrent = incidents.find(function (item) { return item.id === currentDetailId; });
@@ -1952,7 +1926,7 @@
                             }
                         }
                         if (!silent) {
-                            showToast('Đã đồng bộ ' + incidents.length + ' sự cố từ Google Sheets');
+                            showToast('Đã đồng bộ ' + incidents.length + ' sự cố mới nhất từ Google Sheets');
                         }
                     }
                 } catch (err) {
@@ -1960,24 +1934,76 @@
                         showToast('Không tải được dữ liệu từ Google Sheets');
                     }
                 }
-            }
+            };
 
             async function pushIncidentToCloud(action, incidentObj) {
-                if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf('http') !== 0) return;
+                if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf('http') !== 0) return false;
                 try {
                     const res = await fetch(APPS_SCRIPT_URL, {
                         method: 'POST',
+                        cache: 'no-store',
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({ action: action, incident: incidentObj })
+                        body: JSON.stringify({
+                            action: action,
+                            incident: incidentObj,
+                            record: incidentObj,
+                            id: incidentObj && incidentObj.id ? incidentObj.id : ''
+                        })
                     });
                     const json = await res.json();
                     if (!json || !json.ok) {
                         showToast('Google Sheets báo lỗi lưu dữ liệu');
+                        return false;
                     }
+                    return true;
                 } catch (err) {
                     showToast('Lỗi kết nối khi đồng bộ lên Google Sheets');
+                    return false;
                 }
             }
+
+            window.removeSingleIncident = async function (incidentId) {
+                const target = incidents.find(function (item) { return item.id === incidentId; });
+                if (!target) return;
+                if (!confirm('Xác nhận bỏ sự cố ' + incidentId + ' khỏi web và Google Sheets?')) return;
+
+                incidents = incidents.filter(function (item) { return item.id !== incidentId; });
+                purgeLocalIncidentDrafts();
+                refreshAll();
+
+                await pushIncidentToCloud('delete', target);
+                await pushIncidentToCloud('deleteIncident', target);
+                await loadIncidentsFromCloud(true);
+                showToast('Đã bỏ sự cố ' + incidentId);
+            };
+
+            window.discardActiveIncidents = async function () {
+                const activeOnes = incidents.filter(function (item) { return item.status !== 'Đã khắc phục'; });
+                closeCreateModal();
+                purgeLocalIncidentDrafts();
+
+                if (activeOnes.length === 0) {
+                    await pushIncidentToCloud('clearDraftIncidents', {});
+                    await loadIncidentsFromCloud(true);
+                    showToast('Đã dọn sạch toàn bộ sự cố nháp / đang tạo');
+                    return;
+                }
+
+                if (!confirm('Xác nhận bỏ toàn bộ ' + activeOnes.length + ' sự cố đang tạo / đang xử lý trên web và Google Sheets?')) {
+                    return;
+                }
+
+                incidents = incidents.filter(function (item) { return item.status === 'Đã khắc phục'; });
+                refreshAll();
+
+                for (let i = 0; i < activeOnes.length; i++) {
+                    await pushIncidentToCloud('delete', activeOnes[i]);
+                }
+                await pushIncidentToCloud('clearActiveIncidents', {});
+                await pushIncidentToCloud('clearDraftIncidents', {});
+                await loadIncidentsFromCloud(true);
+                showToast('Đã bỏ ' + activeOnes.length + ' sự cố đang tạo và đồng bộ lại');
+            };
 
             function getRouteById(id) {
                 return MANAGED_ROUTES.find(function (r) { return r.id === id; }) || null;
@@ -2673,8 +2699,11 @@
                             '<div style="font-weight: 700; color: var(--vnpt-blue-dark);">' + escapeHtml(stationName) + '</div>' +
                             '<div style="font-size: 12px; color: var(--text-main); margin-top: 2px;">' + escapeHtml(inc.team) + '</div>' +
                         '</td>' +
-                        '<td>' +
+                        '<td style="display:flex; gap:6px; flex-wrap:wrap;">' +
                             '<button type="button" class="btn btn-secondary" style="padding: 6px 10px; font-size: 12px;" onclick="openDetailModal(\'' + inc.id + '\')">Chi tiết / Nhật ký</button>' +
+                            (inc.status !== 'Đã khắc phục'
+                                ? '<button type="button" class="btn" style="padding: 6px 10px; font-size: 12px; background: var(--danger-bg); color: var(--danger); border: 1px solid #FECACA;" onclick="removeSingleIncident(\'' + inc.id + '\')">Bỏ sự cố</button>'
+                                : '') +
                         '</td>';
 
                     tbody.appendChild(tr);
@@ -2929,6 +2958,7 @@
             }
 
             document.addEventListener('DOMContentLoaded', function () {
+                purgeLocalIncidentDrafts();
                 updateClock();
                 setInterval(updateClock, 1000);
                 populateRouteSelect();
@@ -2939,7 +2969,20 @@
                 loadIncidentsFromCloud(true);
                 setInterval(function () {
                     loadIncidentsFromCloud(true);
-                }, 30000);
+                }, 15000);
+            });
+
+            document.addEventListener('visibilitychange', function () {
+                if (!document.hidden) {
+                    purgeLocalIncidentDrafts();
+                    syncUsersFromCloud();
+                    loadIncidentsFromCloud(true);
+                }
+            });
+
+            window.addEventListener('focus', function () {
+                syncUsersFromCloud();
+                loadIncidentsFromCloud(true);
             });
         })();
     </script>
