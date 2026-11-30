@@ -249,6 +249,7 @@
             gap: 18px;
         }
 
+        /* Thẻ KPI 4 cột trên desktop */
         .kpi-grid {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -337,6 +338,7 @@
             height: 3px;
         }
 
+        /* Lưới bản đồ + danh sách tuyến cáp */
         .network-grid {
             display: grid;
             grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
@@ -378,6 +380,7 @@
             color: var(--text-muted);
         }
 
+        /* Tab lọc trục đường */
         .corridor-tabs {
             display: flex;
             flex-wrap: wrap;
@@ -409,6 +412,7 @@
             box-shadow: 0 2px 8px rgba(0, 90, 171, 0.28);
         }
 
+        /* Khung bản đồ SVG */
         .map-body {
             padding: 12px;
             display: flex;
@@ -614,6 +618,7 @@
             border: 1px solid #1E293B;
         }
 
+        /* Danh sách 40 tuyến cáp bên phải */
         .route-list-body {
             padding: 12px;
             max-height: 605px;
@@ -1010,6 +1015,7 @@
             margin-bottom: 2px;
         }
 
+        /* Toast thông báo góc phải dưới (không dùng alert) */
         .toast-container {
             position: fixed;
             bottom: 16px;
@@ -1114,6 +1120,7 @@
     <header class="app-header">
         <div class="header-inner">
             <div class="brand-group">
+                <!-- Logo VNPT: Biểu tượng quả địa cầu xanh đậm #005AAB với vòng quỹ đạo và chữ VNPT bên dưới trên nền trắng -->
                 <div class="vnpt-logo-box" aria-label="Logo VNPT">
                     <svg viewBox="0 0 100 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="VNPT">
                         <path d="M 52 14 C 31 14 15 30 15 51 C 15 58 17 65 21 71 C 19 62 21 51 28 42 C 35 33 43 35 43 45 C 43 57 26 74 26 85 C 26 91 31 94 38 94 C 52 94 74 73 83 51 C 88 38 87 28 81 24 C 75 20 64 24 52 34 C 46 22 39 16 52 14 Z" fill="#005AAB"/>
@@ -1214,6 +1221,7 @@
 
         <!-- 3. BẢN ĐỒ TUYẾN CÁP TƯƠNG TÁC & DANH SÁCH 40 TUYẾN CÁP -->
         <section class="network-grid" aria-label="Bản đồ và danh sách tuyến cáp">
+            <!-- Bản đồ SVG -->
             <div class="card">
                 <div class="panel-header">
                     <div class="panel-title-row">
@@ -1223,6 +1231,7 @@
                         </div>
                     </div>
 
+                    <!-- Tab lọc theo tuyến đường -->
                     <div class="corridor-tabs" role="tablist" aria-label="Lọc theo hành lang tuyến cáp">
                         <button type="button" class="corridor-tab active" data-corridor="ALL" onclick="setCorridorTab('ALL')">Tất cả (40)</button>
                         <button type="button" class="corridor-tab" data-corridor="QL1A" onclick="setCorridorTab('QL1A')">QL1A (21)</button>
@@ -1268,6 +1277,7 @@
                         </svg>
                     </div>
 
+                    <!-- Chú thích màu sắc -->
                     <div class="legend-row">
                         <div class="legend-items">
                             <span class="legend-item"><span class="legend-line" style="background: #38BDF8;"></span>QL1A</span>
@@ -1282,6 +1292,7 @@
                         </div>
                     </div>
 
+                    <!-- Banner thông tin tuyến đang chọn -->
                     <div class="selected-route-banner">
                         <div style="min-width: 0; flex: 1;">
                             <div id="selectedRouteTitle" style="font-weight: 800; font-size: 13px; color: #FFFFFF;">Chưa chọn tuyến cáp cụ thể</div>
@@ -1292,6 +1303,7 @@
                 </div>
             </div>
 
+            <!-- Danh sách 40 tuyến cáp quản lý -->
             <div class="card">
                 <div class="panel-header">
                     <div class="panel-title-row">
@@ -1494,6 +1506,7 @@
         </div>
     </div>
 
+    <!-- Khu vực thông báo Toast -->
     <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
     <!-- =====================================================================
@@ -1504,7 +1517,7 @@
             'use strict';
 
             // URL Google Apps Script đồng bộ dữ liệu đa thiết bị
-            const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyhA0KCdrAVhe0AIWtip37UIZKU2CwF5ZBLBOdZnh_DBQU_mewzFqHhkihcgp1LaKZiRw/exec';
+            const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwZdUT7r89uEnsDU80g6RDmsMxg5KkElyZ8QMMmCFePwZ2WWchL5sKbZXnj_pAfx-ittg/exec';
 
             // -----------------------------------------------------------------
             // X. QUẢN LÝ TÀI KHOẢN & BẮT BUỘC ĐỔI MẬT KHẨU (>= 6 KÝ TỰ)
