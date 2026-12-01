@@ -699,6 +699,122 @@
             white-space: nowrap;
         }
 
+
+        /* =====================================================================
+           3B. DASHBOARD TỔNG HỢP SỰ CỐ & ĐIỂM LƯU TRỮ BẢN ĐỒ
+           ===================================================================== */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        @media (max-width: 1024px) {
+            .summary-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        .summary-card {
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .summary-card-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--vnpt-blue-dark);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        .summary-list {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .summary-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12.5px;
+        }
+
+        .summary-bar-wrap {
+            flex: 1;
+            height: 7px;
+            background: #E2E8F0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 0 8px;
+        }
+
+        .summary-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.25s ease;
+        }
+
+        .saved-points-panel {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .saved-points-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--vnpt-blue-dark);
+        }
+
+        .saved-points-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 155px;
+            overflow-y: auto;
+        }
+
+        .saved-point-item {
+            background: #FFFFFF;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 7px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .btn-xs {
+            padding: 4px 8px;
+            font-size: 11px;
+            border-radius: 6px;
+        }
+
+        .map-pin-mode-active {
+            background: #DC2626 !important;
+            color: #FFFFFF !important;
+            border-color: #B91C1C !important;
+        }
+
         /* =====================================================================
            4. BẢNG THEO DÕI SỰ CỐ & BỘ LỌC
            ===================================================================== */
@@ -1217,6 +1333,33 @@
             </div>
         </section>
 
+        <!-- 2B. DASHBOARD TỔNG HỢP SỰ CỐ CHI TIẾT -->
+        <section class="summary-grid" aria-label="Tổng hợp sự cố toàn mạng">
+            <div class="card summary-card">
+                <div class="summary-card-title">
+                    <span>Tổng hợp theo loại sự cố</span>
+                    <span id="sumTotalIncidentsBadge" class="badge badge-info font-mono">Tổng: 0</span>
+                </div>
+                <div id="summaryByTypeContainer" class="summary-list"></div>
+            </div>
+
+            <div class="card summary-card">
+                <div class="summary-card-title">
+                    <span>Tổng hợp theo hành lang tuyến</span>
+                    <span class="font-mono" style="font-size: 11px; color: var(--text-muted);">5 trục chính</span>
+                </div>
+                <div id="summaryByCorridorContainer" class="summary-list"></div>
+            </div>
+
+            <div class="card summary-card">
+                <div class="summary-card-title">
+                    <span>Tổng hợp theo đơn vị / tổ trạm</span>
+                    <span class="font-mono" style="font-size: 11px; color: var(--text-muted);">6 tổ trạm</span>
+                </div>
+                <div id="summaryByStationContainer" class="summary-list"></div>
+            </div>
+        </section>
+
         <!-- 3. BẢN ĐỒ TUYẾN CÁP TƯƠNG TÁC & DANH SÁCH 40 TUYẾN CÁP -->
         <section class="network-grid" aria-label="Bản đồ và danh sách tuyến cáp">
             <div class="card">
@@ -1243,6 +1386,7 @@
                         <span id="mapInfoBadge" class="map-status-pill font-mono">TOÀN MẠNG: 40 TUYẾN CÁP QUANG</span>
 
                         <div class="map-zoom-group">
+                            <button type="button" id="toggleMapPinBtn" class="zoom-btn" onclick="toggleMapPinMode()" title="Bật chế độ click trên bản đồ để lưu tọa độ & ghi chú điểm sự cố">+ Ghim điểm sự cố</button>
                             <select id="mapLayerSelect" class="map-layer-select" onchange="changeMapLayer(this.value)" title="Chọn lớp bản đồ">
                                 <option value="roadmap">Google Bản đồ</option>
                                 <option value="satellite">Google Vệ tinh</option>
@@ -1293,6 +1437,14 @@
                             <div id="selectedRouteMeta" class="font-mono" style="font-size: 11.5px; color: #94A3B8; margin-top: 2px;">Click vào một tuyến cáp trên bản đồ hoặc danh sách bên cạnh để lọc và xem chi tiết.</div>
                         </div>
                         <div id="selectedRouteActions" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
+                    </div>
+
+                    <div class="saved-points-panel">
+                        <div class="saved-points-header">
+                            <span>Điểm tọa độ &amp; ghi chú sự cố đã lưu trên bản đồ (<span id="savedMapPointsCount" class="font-mono">0</span>)</span>
+                            <button type="button" class="btn btn-vnpt btn-xs" onclick="openSaveMapPointModal()">+ Thêm tọa độ thủ công</button>
+                        </div>
+                        <div id="savedMapPointsList" class="saved-points-list"></div>
                     </div>
                 </div>
             </div>
@@ -1368,6 +1520,7 @@
                             <th>Tuyến cáp &amp; Hành lang</th>
                             <th>Loại / Mức độ</th>
                             <th>Lý trình &amp; Thời gian</th>
+                            <th>Tọa độ (Lat, Lng)</th>
                             <th>Trạng thái</th>
                             <th>Nhân sự / Đơn vị</th>
                             <th>Thao tác</th>
@@ -1401,8 +1554,8 @@
                             <label class="form-label" for="newTypeSelect">Loại sự cố *</label>
                             <select id="newTypeSelect" class="select-control" required>
                                 <option value="Đứt cáp">Đứt cáp</option>
+                                <option value="Đứt sợi">Đứt sợi</option>
                                 <option value="Suy hao lớn">Suy hao lớn</option>
-                                <option value="Mất tín hiệu tuyến">Mất tín hiệu tuyến</option>
                             </select>
                         </div>
 
@@ -1477,6 +1630,10 @@
                         <label class="form-label" for="detailOtdrInput">Cập nhật lý trình / Kết quả OTDR</label>
                         <input id="detailOtdrInput" type="text" class="input-control" placeholder="VD: Đứt tại Km 18+450, suy hao 28.4 dB">
                     </div>
+                    <div class="form-full">
+                        <label class="form-label" for="detailCoordsInput">Tọa độ điểm sự cố lưu tra cứu (Lat, Lng)</label>
+                        <input id="detailCoordsInput" type="text" class="input-control font-mono" placeholder="VD: 18.67960, 105.68130">
+                    </div>
                 </div>
 
                 <div>
@@ -1496,6 +1653,49 @@
                 <button type="button" class="btn btn-secondary" onclick="closeDetailModal()">Đóng</button>
                 <button type="button" class="btn btn-vnpt" onclick="saveDetailChanges()">Lưu cập nhật trạng thái</button>
             </div>
+        </div>
+    </div>
+
+
+    <!-- =====================================================================
+         5C. MODAL LƯU TỌA ĐỘ & GHI CHÚ ĐIỂM SỰ CỐ TRÊN BẢN ĐỒ
+         ===================================================================== -->
+    <div id="saveMapPointModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="saveMapPointTitle">
+        <div class="modal-box" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3 id="saveMapPointTitle" class="modal-title">Lưu tọa độ &amp; ghi chú điểm sự cố</h3>
+                <button type="button" class="modal-close" onclick="closeSaveMapPointModal()" aria-label="Đóng">&times;</button>
+            </div>
+            <form id="saveMapPointForm" onsubmit="handleSaveMapPoint(event)">
+                <div class="modal-body">
+                    <div class="form-grid">
+                        <div class="form-full">
+                            <label class="form-label" for="mapPointRouteSelect">Tuyến cáp liên quan (tùy chọn)</label>
+                            <select id="mapPointRouteSelect" class="select-control"></select>
+                        </div>
+                        <div>
+                            <label class="form-label" for="mapPointLatInput">Vĩ độ (Latitude) *</label>
+                            <input id="mapPointLatInput" type="number" step="any" class="input-control font-mono" placeholder="VD: 18.67960" required>
+                        </div>
+                        <div>
+                            <label class="form-label" for="mapPointLngInput">Kinh độ (Longitude) *</label>
+                            <input id="mapPointLngInput" type="number" step="any" class="input-control font-mono" placeholder="VD: 105.68130" required>
+                        </div>
+                        <div class="form-full">
+                            <label class="form-label" for="mapPointTitleInput">Tên điểm / Lý trình sự cố *</label>
+                            <input id="mapPointTitleInput" type="text" class="input-control" placeholder="VD: Măng xông Km 42+300 cầu Bến Thủy" required>
+                        </div>
+                        <div class="form-full">
+                            <label class="form-label" for="mapPointNoteInput">Ghi chú hiện trường điểm sự cố *</label>
+                            <textarea id="mapPointNoteInput" rows="3" class="textarea-control" placeholder="Ghi chú đặc điểm địa hình, hố ga, cột điện, tuyến cáp ngầm/treo..." required></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeSaveMapPointModal()">Hủy</button>
+                    <button type="submit" class="btn btn-vnpt">Lưu điểm lên bản đồ</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -1852,6 +2052,27 @@
             let currentDetailId = null;
             let currentMapLayer = 'roadmap';
 
+            const MAP_POINTS_STORAGE_KEY = 'vnpt_nghean_saved_map_points_v1';
+            let savedMapPoints = [];
+            let savedPointsLayerGroup = null;
+            let isMapPinMode = false;
+
+            function loadSavedMapPointsLocal() {
+                try {
+                    const raw = localStorage.getItem(MAP_POINTS_STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed)) savedMapPoints = parsed;
+                    }
+                } catch (err) {}
+            }
+
+            function persistSavedMapPointsLocal() {
+                try {
+                    localStorage.setItem(MAP_POINTS_STORAGE_KEY, JSON.stringify(savedMapPoints));
+                } catch (err) {}
+            }
+
             let leafletMap = null;
             let googleTileLayer = null;
             let fallbackTileLayer = null;
@@ -2025,12 +2246,16 @@
                 ];
             }
 
+            function isFiberBreakType(typeStr) {
+                return typeStr === 'Đứt cáp' || typeStr === 'Đứt sợi';
+            }
+
             function getRouteAlertState(routeId) {
                 const related = incidents.filter(function (inc) {
                     return inc.routeId === routeId && inc.status !== 'Đã khắc phục';
                 });
                 if (related.length === 0) return 'OK';
-                const hasBreak = related.some(function (inc) { return inc.type === 'Đứt cáp'; });
+                const hasBreak = related.some(function (inc) { return isFiberBreakType(inc.type); });
                 return hasBreak ? 'BREAK' : 'DEGRADED';
             }
 
@@ -2066,7 +2291,7 @@
                 const resolvedList = incidents.filter(function (i) { return i.status === 'Đã khắc phục'; });
                 const waitingOtdr = activeList.filter(function (i) { return i.status === 'Chờ đo kiểm OTDR'; }).length;
                 const p1Breaks = activeList.filter(function (i) {
-                    return i.type === 'Đứt cáp' && i.priority.indexOf('P1') === 0;
+                    return isFiberBreakType(i.type) && i.priority.indexOf('P1') === 0;
                 }).length;
                 const degradedCount = activeList.filter(function (i) { return i.type === 'Suy hao lớn'; }).length;
 
@@ -2091,6 +2316,75 @@
                 document.getElementById('kpiResolvedCount').textContent = 'Đã khắc phục: ' + resolvedList.length;
                 document.getElementById('kpiSlaValue').textContent = slaPercent.toFixed(2) + '%';
                 document.getElementById('kpiHealthyRoutes').textContent = healthyRoutes + '/' + MANAGED_ROUTES.length + ' tuyến thông suốt';
+            }
+
+            function renderIncidentSummary() {
+                const totalBadge = document.getElementById('sumTotalIncidentsBadge');
+                const typeBox = document.getElementById('summaryByTypeContainer');
+                const corridorBox = document.getElementById('summaryByCorridorContainer');
+                const stationBox = document.getElementById('summaryByStationContainer');
+                if (!typeBox || !corridorBox || !stationBox) return;
+
+                const total = incidents.length;
+                if (totalBadge) totalBadge.textContent = 'Tổng: ' + total + ' sự cố';
+
+                const activeCount = incidents.filter(function (i) { return i.status !== 'Đã khắc phục'; }).length;
+                const resolvedCount = incidents.filter(function (i) { return i.status === 'Đã khắc phục'; }).length;
+
+                const typeDefs = [
+                    { label: 'Đứt cáp', count: incidents.filter(function (i) { return i.type === 'Đứt cáp'; }).length, color: '#DC2626' },
+                    { label: 'Đứt sợi', count: incidents.filter(function (i) { return i.type === 'Đứt sợi'; }).length, color: '#E11D48' },
+                    { label: 'Suy hao lớn', count: incidents.filter(function (i) { return i.type === 'Suy hao lớn'; }).length, color: '#D97706' },
+                    { label: 'Xử lý / Khắc phục', textOverride: activeCount + ' xử lý / ' + resolvedCount + ' xong', count: activeCount, color: '#005AAB' }
+                ];
+                typeBox.innerHTML = typeDefs.map(function (item) {
+                    const pct = total > 0 ? Math.round((item.count / total) * 100) : 0;
+                    const valText = item.textOverride ? item.textOverride : (item.count + ' (' + pct + '%)');
+                    return (
+                        '<div class="summary-row">' +
+                            '<span style="font-weight:700; min-width:110px;">' + escapeHtml(item.label) + '</span>' +
+                            '<div class="summary-bar-wrap"><div class="summary-bar-fill" style="width:' + pct + '%; background:' + item.color + ';"></div></div>' +
+                            '<span class="font-mono" style="font-weight:700; font-size:12px;">' + escapeHtml(valText) + '</span>' +
+                        '</div>'
+                    );
+                }).join('');
+
+                const corridors = [
+                    { key: 'QL1A', label: 'Đường QL1A', color: '#0284C7' },
+                    { key: 'HCM', label: 'Đường HCM', color: '#059669' },
+                    { key: 'QL8A', label: 'Đường QL8A', color: '#7C3AED' },
+                    { key: 'QL21', label: 'Đường QL21', color: '#0D9488' },
+                    { key: 'QL10', label: 'Đường QL10', color: '#DB2777' }
+                ];
+                corridorBox.innerHTML = corridors.map(function (c) {
+                    const list = incidents.filter(function (i) {
+                        const r = getRouteById(i.routeId);
+                        return r && r.corridor === c.key;
+                    });
+                    const activeInC = list.filter(function (i) { return i.status !== 'Đã khắc phục'; }).length;
+                    const pct = total > 0 ? Math.round((list.length / total) * 100) : 0;
+                    return (
+                        '<div class="summary-row">' +
+                            '<span style="font-weight:700; min-width:95px;">' + escapeHtml(c.label) + '</span>' +
+                            '<div class="summary-bar-wrap"><div class="summary-bar-fill" style="width:' + pct + '%; background:' + c.color + ';"></div></div>' +
+                            '<span class="font-mono" style="font-weight:700; font-size:12px;">' + list.length + ' <span style="color:var(--danger);">(' + activeInC + ' mở)</span></span>' +
+                        '</div>'
+                    );
+                }).join('');
+
+                const stations = Object.keys(STATION_STAFF_MAP);
+                stationBox.innerHTML = stations.map(function (stName) {
+                    const list = incidents.filter(function (i) { return (i.stationOrg || i.station) === stName; });
+                    const activeInS = list.filter(function (i) { return i.status !== 'Đã khắc phục'; }).length;
+                    const pct = total > 0 ? Math.round((list.length / total) * 100) : 0;
+                    return (
+                        '<div class="summary-row">' +
+                            '<span style="font-weight:700; min-width:110px;">' + escapeHtml(stName) + '</span>' +
+                            '<div class="summary-bar-wrap"><div class="summary-bar-fill" style="width:' + pct + '%; background:#005AAB;"></div></div>' +
+                            '<span class="font-mono" style="font-weight:700; font-size:12px;">' + list.length + ' <span style="color:var(--danger);">(' + activeInS + ' mở)</span></span>' +
+                        '</div>'
+                    );
+                }).join('');
             }
 
             function getGoogleTileUrl(mode) {
@@ -2142,6 +2436,13 @@
                     cableLayerGroup = window.L.layerGroup().addTo(leafletMap);
                     stationLayerGroup = window.L.layerGroup().addTo(leafletMap);
                     incidentLayerGroup = window.L.layerGroup().addTo(leafletMap);
+                    savedPointsLayerGroup = window.L.layerGroup().addTo(leafletMap);
+
+                    leafletMap.on('click', function (ev) {
+                        if (!isMapPinMode) return;
+                        toggleMapPinMode(false);
+                        openSaveMapPointModal(ev.latlng.lat, ev.latlng.lng);
+                    });
                 } catch (err) {
                     useSchematicFallback = true;
                     mapEl.style.display = 'none';
@@ -2346,7 +2647,7 @@
                         ? [inc.lat, inc.lng]
                         : estimateIncidentCoords(inc.routeId);
 
-                    const isBreak = inc.type === 'Đứt cáp';
+                    const isBreak = isFiberBreakType(inc.type);
                     const pulseIcon = window.L.divIcon({
                         className: 'incident-marker-icon',
                         html: '<div class="incident-pulse ' + (isBreak ? 'break' : 'degraded') + '"></div>',
@@ -2360,12 +2661,37 @@
                             '<div style="font-weight:800; color:' + (isBreak ? '#DC2626' : '#D97706') + ';">' + escapeHtml(inc.id) + ' — ' + escapeHtml(inc.type) + '</div>' +
                             '<div><strong>Tuyến:</strong> ' + escapeHtml(route ? route.code : inc.routeId) + '</div>' +
                             '<div><strong>Vị trí:</strong> ' + escapeHtml(inc.location) + '</div>' +
+                            '<div><strong>Tọa độ:</strong> <span class="font-mono">' + coords[0].toFixed(5) + ', ' + coords[1].toFixed(5) + '</span></div>' +
                             '<div><strong>Đơn vị:</strong> ' + escapeHtml(inc.team) + '</div>' +
                             '<div style="margin-top:6px;"><button type="button" onclick="openDetailModal(\'' + inc.id + '\')" style="background:#005AAB;color:#fff;border:none;padding:4px 8px;border-radius:6px;cursor:pointer;font-size:11.5px;font-weight:700;">Mở nhật ký OTDR</button></div>' +
                         '</div>'
                     );
                     incMarker.addTo(incidentLayerGroup);
                 });
+
+                if (savedPointsLayerGroup) {
+                    savedPointsLayerGroup.clearLayers();
+                    savedMapPoints.forEach(function (pt) {
+                        const rObj = pt.routeId ? getRouteById(pt.routeId) : null;
+                        const pinIcon = window.L.divIcon({
+                            className: 'incident-marker-icon',
+                            html: '<div style="width:16px;height:16px;border-radius:50%;background:#7C3AED;border:2.5px solid #FFFFFF;box-shadow:0 2px 8px rgba(0,0,0,0.45);"></div>',
+                            iconSize: [16, 16],
+                            iconAnchor: [8, 8]
+                        });
+                        const m = window.L.marker([pt.lat, pt.lng], { icon: pinIcon });
+                        m.bindPopup(
+                            '<div style="font-size:12.5px; line-height:1.45;">' +
+                                '<div style="font-weight:800; color:#6D28D9;">📌 ' + escapeHtml(pt.title) + '</div>' +
+                                (rObj ? '<div><strong>Tuyến:</strong> ' + escapeHtml(rObj.code) + '</div>' : '') +
+                                '<div><strong>Tọa độ:</strong> <span class="font-mono">' + Number(pt.lat).toFixed(5) + ', ' + Number(pt.lng).toFixed(5) + '</span></div>' +
+                                '<div><strong>Ghi chú:</strong> ' + escapeHtml(pt.note) + '</div>' +
+                                '<div style="font-size:11px; color:#64748B; margin-top:3px;">Lưu bởi: ' + escapeHtml(pt.author || 'NOC') + ' • ' + escapeHtml(pt.createdAt || '') + '</div>' +
+                            '</div>'
+                        );
+                        m.addTo(savedPointsLayerGroup);
+                    });
+                }
             }
 
             function renderTopologySvg() {
@@ -2456,6 +2782,149 @@
                     g.appendChild(text);
                     stationsGroup.appendChild(g);
                 });
+            }
+
+
+            window.toggleMapPinMode = function (forceState) {
+                isMapPinMode = typeof forceState === 'boolean' ? forceState : !isMapPinMode;
+                const btn = document.getElementById('toggleMapPinBtn');
+                const mapEl = document.getElementById('geoMapContainer');
+                if (btn) {
+                    btn.classList.toggle('map-pin-mode-active', isMapPinMode);
+                    btn.textContent = isMapPinMode ? '✕ Đang chọn điểm trên bản đồ...' : '+ Ghim điểm sự cố';
+                }
+                if (mapEl) {
+                    mapEl.style.cursor = isMapPinMode ? 'crosshair' : '';
+                }
+                if (isMapPinMode) {
+                    showToast('Click trực tiếp vào vị trí sự cố trên bản đồ để lưu tọa độ & ghi chú');
+                }
+            };
+
+            function populateMapPointRouteSelect() {
+                const select = document.getElementById('mapPointRouteSelect');
+                if (!select) return;
+                select.innerHTML = '<option value="">-- Không gắn tuyến cụ thể --</option>';
+                MANAGED_ROUTES.forEach(function (r) {
+                    const opt = document.createElement('option');
+                    opt.value = r.id;
+                    opt.textContent = r.code + ' — ' + r.segment;
+                    select.appendChild(opt);
+                });
+            }
+
+            window.openSaveMapPointModal = function (lat, lng) {
+                populateMapPointRouteSelect();
+                const select = document.getElementById('mapPointRouteSelect');
+                if (select && selectedRouteId) {
+                    select.value = selectedRouteId;
+                }
+                document.getElementById('mapPointLatInput').value = typeof lat === 'number' ? lat.toFixed(5) : '';
+                document.getElementById('mapPointLngInput').value = typeof lng === 'number' ? lng.toFixed(5) : '';
+                document.getElementById('mapPointTitleInput').value = '';
+                document.getElementById('mapPointNoteInput').value = '';
+                document.getElementById('saveMapPointModal').classList.add('open');
+            };
+
+            window.closeSaveMapPointModal = function () {
+                document.getElementById('saveMapPointModal').classList.remove('open');
+            };
+
+            window.handleSaveMapPoint = function (e) {
+                e.preventDefault();
+                const routeId = document.getElementById('mapPointRouteSelect').value;
+                const lat = parseFloat(document.getElementById('mapPointLatInput').value);
+                const lng = parseFloat(document.getElementById('mapPointLngInput').value);
+                const title = document.getElementById('mapPointTitleInput').value.trim();
+                const note = document.getElementById('mapPointNoteInput').value.trim();
+
+                if (Number.isNaN(lat) || Number.isNaN(lng) || !title || !note) return;
+
+                const now = new Date();
+                const stamp = String(now.getDate()).padStart(2, '0') + '/' +
+                    String(now.getMonth() + 1).padStart(2, '0') + '/' +
+                    now.getFullYear() + ' ' +
+                    String(now.getHours()).padStart(2, '0') + ':' +
+                    String(now.getMinutes()).padStart(2, '0');
+
+                const newPt = {
+                    id: 'PT-' + Date.now(),
+                    routeId: routeId,
+                    lat: Number(lat.toFixed(5)),
+                    lng: Number(lng.toFixed(5)),
+                    title: title,
+                    note: note,
+                    author: loggedInUser || 'NOC Nghệ An',
+                    createdAt: stamp
+                };
+
+                savedMapPoints.unshift(newPt);
+                persistSavedMapPointsLocal();
+                closeSaveMapPointModal();
+                renderSavedMapPointsList();
+                renderGeoMapLayers();
+                pushIncidentToCloud('saveMapPoint', newPt);
+                showToast('Đã lưu tọa độ & ghi chú điểm sự cố trên bản đồ');
+            };
+
+            window.focusSavedMapPoint = function (pointId) {
+                const pt = savedMapPoints.find(function (p) { return p.id === pointId; });
+                if (!pt) return;
+                if (currentMapLayer === 'schematic') {
+                    changeMapLayer('roadmap');
+                }
+                if (leafletMap) {
+                    leafletMap.setView([pt.lat, pt.lng], 14);
+                }
+                showToast('Đã định vị tới điểm: ' + pt.title);
+            };
+
+            window.deleteSavedMapPoint = function (pointId) {
+                if (!confirm('Xóa điểm tọa độ & ghi chú đã lưu này khỏi bản đồ?')) return;
+                savedMapPoints = savedMapPoints.filter(function (p) { return p.id !== pointId; });
+                persistSavedMapPointsLocal();
+                renderSavedMapPointsList();
+                renderGeoMapLayers();
+                showToast('Đã xóa điểm tọa độ đã lưu');
+            };
+
+            window.usePointForIncident = function (pointId) {
+                const pt = savedMapPoints.find(function (p) { return p.id === pointId; });
+                if (!pt) return;
+                openCreateModal(pt.routeId || undefined);
+                document.getElementById('newLocationInput').value = pt.title;
+                document.getElementById('newCoordsInput').value = pt.lat.toFixed(5) + ', ' + pt.lng.toFixed(5);
+                document.getElementById('newNoteInput').value = pt.note;
+            };
+
+            function renderSavedMapPointsList() {
+                const listEl = document.getElementById('savedMapPointsList');
+                const countEl = document.getElementById('savedMapPointsCount');
+                if (!listEl) return;
+                if (countEl) countEl.textContent = String(savedMapPoints.length);
+
+                if (savedMapPoints.length === 0) {
+                    listEl.innerHTML = '<div style="font-size: 11.5px; color: var(--text-muted); padding: 4px 2px;">Chưa có điểm tọa độ sự cố nào được lưu. Nhấn <strong>"+ Ghim điểm sự cố"</strong> rồi click lên bản đồ để lưu tọa độ &amp; ghi chú.</div>';
+                    return;
+                }
+
+                listEl.innerHTML = savedMapPoints.map(function (pt) {
+                    const rObj = pt.routeId ? getRouteById(pt.routeId) : null;
+                    return (
+                        '<div class="saved-point-item">' +
+                            '<div style="min-width: 0; flex: 1;">' +
+                                '<div style="font-weight: 700; color: var(--text-main);">📌 ' + escapeHtml(pt.title) + (rObj ? ' <span class="badge badge-info" style="font-size:10px;">' + escapeHtml(rObj.code) + '</span>' : '') + '</div>' +
+                                '<div class="font-mono" style="font-size: 11px; color: var(--vnpt-blue);">Tọa độ: ' + Number(pt.lat).toFixed(5) + ', ' + Number(pt.lng).toFixed(5) + '</div>' +
+                                '<div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">Ghi chú: ' + escapeHtml(pt.note) + '</div>' +
+                            '</div>' +
+                            '<div style="display: flex; gap: 4px; flex-wrap: wrap; flex-shrink: 0;">' +
+                                '<button type="button" class="btn btn-secondary btn-xs" onclick="focusSavedMapPoint(\'' + pt.id + '\')" title="Xem trên bản đồ">Xem</button>' +
+                                '<button type="button" class="btn btn-vnpt btn-xs" onclick="usePointForIncident(\'' + pt.id + '\')" title="Tạo báo cáo sự cố từ tọa độ này">+ Báo sự cố</button>' +
+                                '<button type="button" class="btn btn-xs" style="background: var(--danger-bg); color: var(--danger); border: 1px solid #FECACA;" onclick="deleteSavedMapPoint(\'' + pt.id + '\')">Xóa</button>' +
+                            '</div>' +
+                        '</div>'
+                    );
+                }).join('');
             }
 
             window.setCorridorTab = function (corridor) {
@@ -2645,10 +3114,12 @@
                     if (statusFilter !== 'ALL' && inc.status !== statusFilter) return false;
 
                     if (!keyword) return true;
+                    const coordsStr = (inc.lat && inc.lng) ? (Number(inc.lat).toFixed(5) + ', ' + Number(inc.lng).toFixed(5)) : '';
                     const haystack = [
                         inc.id,
                         inc.type,
                         inc.location,
+                        coordsStr,
                         stationName,
                         inc.team,
                         inc.status,
@@ -2664,7 +3135,7 @@
                 tbody.innerHTML = '';
 
                 if (filtered.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 26px; color: var(--text-muted);">Không có sự cố nào khớp với điều kiện lọc hiện tại.</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding: 26px; color: var(--text-muted);">Không có sự cố nào khớp với điều kiện lọc hiện tại.</td></tr>';
                     return;
                 }
 
@@ -2673,12 +3144,17 @@
                     const stationName = inc.stationOrg || inc.station || 'Chưa phân trạm';
                     const tr = document.createElement('tr');
 
+                    const coords = (typeof inc.lat === 'number' && !Number.isNaN(inc.lat) && typeof inc.lng === 'number' && !Number.isNaN(inc.lng) && inc.lat !== 0 && inc.lng !== 0)
+                        ? [inc.lat, inc.lng]
+                        : estimateIncidentCoords(inc.routeId);
+                    const coordsText = coords[0].toFixed(5) + ', ' + coords[1].toFixed(5);
+
                     let statusBadgeClass = 'badge-warning';
                     if (inc.status === 'Đã khắc phục') statusBadgeClass = 'badge-success';
                     else if (inc.status === 'Đang xử lý') statusBadgeClass = 'badge-danger';
                     else if (inc.status === 'Đang hàn nối') statusBadgeClass = 'badge-info';
 
-                    const typeBadgeClass = inc.type === 'Đứt cáp' ? 'badge-danger' : 'badge-warning';
+                    const typeBadgeClass = isFiberBreakType(inc.type) ? 'badge-danger' : 'badge-warning';
 
                     tr.innerHTML =
                         '<td class="font-mono" style="font-weight: 700;">' + escapeHtml(inc.id) + '</td>' +
@@ -2693,6 +3169,13 @@
                         '<td>' +
                             '<div style="font-weight: 600;">' + escapeHtml(inc.location) + '</div>' +
                             '<div class="font-mono" style="font-size: 11px; color: var(--text-muted);">' + escapeHtml(inc.timeReported) + '</div>' +
+                        '</td>' +
+                        '<td>' +
+                            '<div class="font-mono" style="font-size: 12px; font-weight: 700; color: var(--vnpt-blue-dark);">' + escapeHtml(coordsText) + '</div>' +
+                            '<div style="margin-top: 4px; display: flex; gap: 4px; flex-wrap: wrap;">' +
+                                '<button type="button" class="btn btn-secondary btn-xs" onclick="focusIncidentCoords(' + coords[0] + ', ' + coords[1] + ', \'' + inc.id + '\')" title="Xem vị trí trên bản đồ">Bản đồ</button>' +
+                                '<button type="button" class="btn btn-secondary btn-xs" onclick="copyIncidentCoords(\'' + coordsText + '\')" title="Sao chép tọa độ">Copy</button>' +
+                            '</div>' +
                         '</td>' +
                         '<td><span class="badge ' + statusBadgeClass + '">' + escapeHtml(inc.status) + '</span></td>' +
                         '<td>' +
@@ -2709,6 +3192,29 @@
                     tbody.appendChild(tr);
                 });
             }
+
+
+            window.focusIncidentCoords = function (lat, lng, incId) {
+                if (currentMapLayer === 'schematic') {
+                    changeMapLayer('roadmap');
+                }
+                if (leafletMap) {
+                    leafletMap.setView([lat, lng], 14);
+                    const mapCard = document.getElementById('geoMapContainer');
+                    if (mapCard) mapCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                showToast('Đã định vị tọa độ sự cố ' + incId + ' (' + lat.toFixed(5) + ', ' + lng.toFixed(5) + ')');
+            };
+
+            window.copyIncidentCoords = function (coordsText) {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(coordsText).then(function () {
+                        showToast('Đã sao chép tọa độ: ' + coordsText);
+                    });
+                } else {
+                    showToast('Tọa độ sự cố: ' + coordsText);
+                }
+            };
 
             window.populateStaffByStation = function () {
                 const stationSelect = document.getElementById('newStationOrgSelect');
@@ -2829,6 +3335,18 @@
 
                 incidents.unshift(newIncident);
 
+                savedMapPoints.unshift({
+                    id: 'PT-' + newId,
+                    routeId: routeId,
+                    lat: Number(coords[0].toFixed(5)),
+                    lng: Number(coords[1].toFixed(5)),
+                    title: newId + ' - ' + location,
+                    note: note || ('Sự cố ' + type + ' (' + teamLabel + ')'),
+                    author: authorName,
+                    createdAt: stamp
+                });
+                persistSavedMapPointsLocal();
+
                 closeCreateModal();
                 refreshAll();
                 pushIncidentToCloud('create', newIncident);
@@ -2843,9 +3361,15 @@
                 const route = getRouteById(inc.routeId);
                 const stationName = inc.stationOrg || inc.station || 'Chưa phân trạm';
                 document.getElementById('detailModalTitle').textContent = 'Sự cố ' + inc.id + ' — ' + (route ? route.code : inc.routeId);
+                const detailCoords = (typeof inc.lat === 'number' && !Number.isNaN(inc.lat) && typeof inc.lng === 'number' && !Number.isNaN(inc.lng) && inc.lat !== 0 && inc.lng !== 0)
+                    ? [inc.lat, inc.lng]
+                    : estimateIncidentCoords(inc.routeId);
+                const detailCoordsText = detailCoords[0].toFixed(5) + ', ' + detailCoords[1].toFixed(5);
+
                 document.getElementById('detailSummaryBox').innerHTML =
                     '<div><strong>Tuyến cáp:</strong> ' + escapeHtml(route ? (route.code + ' • ' + route.corridorName + ' • ' + route.segment + ' (' + route.lengthText + ')') : inc.routeId) + '</div>' +
                     '<div style="margin-top: 4px;"><strong>Loại / Ưu tiên:</strong> ' + escapeHtml(inc.type) + ' • ' + escapeHtml(inc.priority) + '</div>' +
+                    '<div style="margin-top: 4px;"><strong>Tọa độ điểm sự cố:</strong> <span class="font-mono" style="color:var(--vnpt-blue-dark); font-weight:700;">' + escapeHtml(detailCoordsText) + '</span></div>' +
                     '<div style="margin-top: 4px;"><strong>Tổ trạm xử lý:</strong> ' + escapeHtml(stationName) + ' • <strong>Nhân sự ứng cứu:</strong> ' + escapeHtml(inc.team) + '</div>' +
                     '<div style="margin-top: 4px;"><strong>Thời gian báo:</strong> <span class="font-mono">' + escapeHtml(inc.timeReported) + '</span></div>';
 
@@ -2861,6 +3385,7 @@
                 });
 
                 document.getElementById('detailOtdrInput').value = inc.location;
+                document.getElementById('detailCoordsInput').value = detailCoordsText;
                 document.getElementById('newLogText').value = '';
 
                 renderDetailLogs(inc);
@@ -2915,10 +3440,20 @@
 
                 const nextStatus = document.getElementById('detailStatusSelect').value;
                 const nextLoc = document.getElementById('detailOtdrInput').value.trim();
+                const nextCoordsRaw = document.getElementById('detailCoordsInput').value.trim();
 
                 const statusChanged = inc.status !== nextStatus;
                 inc.status = nextStatus;
                 if (nextLoc) inc.location = nextLoc;
+                if (nextCoordsRaw) {
+                    const cParts = nextCoordsRaw.split(',');
+                    const pLat = parseFloat(cParts[0]);
+                    const pLng = parseFloat(cParts[1]);
+                    if (!Number.isNaN(pLat) && !Number.isNaN(pLng)) {
+                        inc.lat = Number(pLat.toFixed(5));
+                        inc.lng = Number(pLng.toFixed(5));
+                    }
+                }
 
                 if (statusChanged) {
                     const now = new Date();
@@ -2952,13 +3487,16 @@
 
             function refreshAll() {
                 renderKpis();
+                renderIncidentSummary();
                 renderGeoMapLayers();
+                renderSavedMapPointsList();
                 renderRouteList();
                 renderIncidentTable();
             }
 
             document.addEventListener('DOMContentLoaded', function () {
                 purgeLocalIncidentDrafts();
+                loadSavedMapPointsLocal();
                 updateClock();
                 setInterval(updateClock, 1000);
                 populateRouteSelect();
